@@ -1,0 +1,114 @@
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .hero-copy {
+    max-width: 660px;
+  }
+
+  .dashboard-preview {
+    max-width: 680px;
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-nav {
+    display: none;
+  }
+
+  .header-content {
+    min-height: 68px;
+  }
+
+  .header-signup {
+    display: none;
+  }
+
+  .hero-section {
+    padding-top: 54px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(39px, 11vw, 58px);
+  }
+
+  .hero-bottom {
+    flex-wrap: wrap;
+    padding-top: 27px;
+  }
+
+  .benefit-items {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    padding-block: 19px;
+  }
+
+  .section {
+    padding: 66px 0;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    min-height: 0;
+  }
+
+  .audience-section {
+    padding-top: 0;
+  }
+
+  .audience-card {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 27px 23px;
+  }
+
+  .audience-card h2 {
+    font-size: 29px;
+  }
+
+  .footer-content {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding-block: 18px;
+  }
+}
+
+@media (max-width: 470px) {
+  .container {
+    width: min(100% - 32px, 1160px);
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .header-actions .button {
+    min-height: 40px;
+    padding-inline: 11px;
+  }
+
+  .header-login {
+    font-size: 11px !important;
+  }
+
+  .dashboard-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-sidebar {
+    display: none;
+  }
+
+  .preview-main {
+    padding: 18px 13px;
+  }
+}

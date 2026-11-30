@@ -1,0 +1,150 @@
+.benefit-strip {
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.benefit-items {
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.benefit-items span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.benefit-items svg {
+  color: var(--brand);
+}
+
+.section {
+  padding: 92px 0;
+}
+
+.section-heading {
+  max-width: 640px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.section-heading h2,
+.audience-card h2 {
+  margin: 12px 0;
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.section-heading > p {
+  margin-inline: auto;
+  font-size: 14px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.feature-card {
+  min-height: 195px;
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-border);
+}
+
+.feature-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.feature-icon-warm {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.feature-icon-soft {
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.feature-card h3 {
+  margin: 19px 0 7px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.audience-section {
+  padding-top: 0;
+}
+
+.audience-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 38px 42px;
+  border: 1px solid var(--brand-border);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 90% 0, var(--brand-soft), transparent 40%), var(--surface);
+}
+
+.audience-card > div {
+  max-width: 660px;
+}
+
+.audience-card h2 {
+  max-width: 600px;
+  font-size: 32px;
+}
+
+.audience-card p {
+  font-size: 13px;
+}
+
+.audience-card .button {
+  flex: 0 0 auto;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+}
+
+.footer-content {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 11px;
+}
