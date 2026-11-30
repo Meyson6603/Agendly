@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarCheck, Check } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
 import { Brand } from "@/components/brand";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type AuthPanelProps = {
@@ -62,6 +63,12 @@ export function AuthPanel({ mode }: AuthPanelProps) {
               ? "Crie seu espaço e deixe os agendamentos mais simples."
               : "Acesse seu espaço e continue de onde parou."}
           </p>
+          <div className="auth-providers">
+            <GoogleSignInButton />
+            <div className="auth-divider">
+              <span>ou continue com e-mail</span>
+            </div>
+          </div>
           <AuthForm mode={mode} />
           <div className="auth-note">
             <span>Um lugar para organizar sua rotina.</span>

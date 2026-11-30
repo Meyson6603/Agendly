@@ -40,7 +40,9 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     setErrors({});
     setMessage(
-      "Dados validados. O envio será habilitado quando a autenticação estiver configurada.",
+      isSignup
+        ? "Dados validados. O cadastro por e-mail ainda não está disponível."
+        : "Dados validados. O acesso por e-mail ainda não está disponível.",
     );
   }
 
