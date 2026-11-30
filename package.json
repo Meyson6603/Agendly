@@ -10,14 +10,23 @@
     "lint": "eslint .",
     "test": "vitest run",
     "format": "prettier --write src package.json tsconfig.json eslint.config.mjs .prettierrc.json README.md AGENTS.md skills",
-    "format:check": "prettier --check src package.json tsconfig.json eslint.config.mjs .prettierrc.json README.md AGENTS.md skills"
+    "format:check": "prettier --check src package.json tsconfig.json eslint.config.mjs .prettierrc.json README.md AGENTS.md skills",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "date-fns-tz": "^3.2.0",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "stripe": "^23.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -25,12 +34,17 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

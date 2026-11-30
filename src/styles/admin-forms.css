@@ -1,0 +1,160 @@
+.company-form,
+.database-notice {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.035);
+}
+
+.admin-page-heading {
+  margin-bottom: 23px;
+}
+
+.admin-page-heading h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(28px, 4vw, 36px);
+  letter-spacing: -0.055em;
+}
+
+.admin-page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-page-heading .admin-back-link {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 25px;
+}
+
+.admin-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.company-form {
+  max-width: 760px;
+  padding: 25px;
+}
+
+.company-form-heading,
+.company-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.company-form-heading {
+  justify-content: flex-start;
+  margin-bottom: 24px;
+}
+
+.company-form-heading h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.company-form-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.company-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
+
+.company-form .input {
+  height: 45px;
+}
+
+.company-form .field label span {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.company-form-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+}
+
+.company-form-message,
+.database-notice p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.database-notice {
+  display: flex;
+  max-width: 740px;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 28px;
+}
+
+.database-notice-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.database-notice h1 {
+  margin: 8px 0;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.database-notice p {
+  margin: 0;
+}
+
+.database-notice ol {
+  display: grid;
+  gap: 9px;
+  padding-left: 19px;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.database-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .company-form {
+    padding: 19px;
+  }
+
+  .company-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .database-notice {
+    flex-direction: column;
+    padding: 22px;
+  }
+}

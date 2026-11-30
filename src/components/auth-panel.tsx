@@ -6,11 +6,14 @@ import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type AuthPanelProps = {
-  mode: "login" | "signup";
+  mode: "login" | "signup" | "customer-signup";
+  returnTo?: string;
 };
 
-export function AuthPanel({ mode }: AuthPanelProps) {
-  const isSignup = mode === "signup";
+export function AuthPanel({ mode, returnTo }: AuthPanelProps) {
+  const isBusinessSignup = mode === "signup";
+  const isCustomerSignup = mode === "customer-signup";
+  const isSignup = isBusinessSignup || isCustomerSignup;
 
   return (
     <main className="auth-page">
@@ -55,21 +58,39 @@ export function AuthPanel({ mode }: AuthPanelProps) {
             <ArrowLeft size={15} /> Voltar para o início
           </Link>
           <span className="auth-kicker">
-            {isSignup ? "COMECE POR AQUI" : "BEM-VINDA DE VOLTA"}
+            {isBusinessSignup
+              ? "COMECE POR AQUI"
+              : isCustomerSignup
+                ? "SUA PRÓXIMA VISITA"
+                : "BEM-VINDA DE VOLTA"}
           </span>
-          <h2>{isSignup ? "Seu negócio merece" : "Entre na sua conta"}</h2>
+          <h2>
+            {isBusinessSignup
+              ? "Seu negócio merece"
+              : isCustomerSignup
+                ? "Crie sua conta de cliente"
+                : "Entre na sua conta"}
+          </h2>
           <p className="auth-description">
-            {isSignup
+            {isBusinessSignup
               ? "Crie seu espaço e deixe os agendamentos mais simples."
-              : "Acesse seu espaço e continue de onde parou."}
+              : isCustomerSignup
+                ? "Agende serviços e acompanhe seus horários em um só lugar."
+                : "Acesse sua conta para cuidar dos seus agendamentos."}
           </p>
-          <div className="auth-providers">
-            <GoogleSignInButton />
-            <div className="auth-divider">
-              <span>ou continue com e-mail</span>
+          {!isSignup && (
+            <div className="auth-providers">
+              <GoogleSignInButton redirectTo={returnTo ?? "/auth/redirect"} />
+              <p className="auth-provider-note">
+                Ao continuar, você aceita os termos de uso e a política de privacidade. No
+                primeiro acesso, sua conta será criada como cliente.
+              </p>
+              <div className="auth-divider">
+                <span>ou entre com e-mail e senha</span>
+              </div>
             </div>
-          </div>
-          <AuthForm mode={mode} />
+          )}
+          <AuthForm mode={mode} returnTo={returnTo} />
           <div className="auth-note">
             <span>Um lugar para organizar sua rotina.</span>
             <ArrowUpRight aria-hidden="true" size={15} />

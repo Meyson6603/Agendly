@@ -1,48 +1,132 @@
 # Agendly
 
-Agendly é a interface inicial de um SaaS de agendamentos para barbearias, salões,
-designers de unhas, estúdios de estética e outros pequenos negócios.
+Agendly é um SaaS de agendamentos para barbearias, salões, estúdios de unhas,
+espaços de estética e outros negócios que atendem com hora marcada.
 
-> **Estado do produto:** o login com Google usa Auth.js e OAuth. O formulário
-> tradicional de e-mail/senha ainda é apenas uma interface com validação Zod; não
-> autentica nem cria contas. Não há banco de dados e o painel da home é ilustrativo.
+## Funcionalidades
+
+- Cadastro e login de empresas por e-mail/senha.
+- Login e criação de contas de clientes por e-mail/senha ou Google.
+- Painel da empresa para cadastrar serviços, profissionais e horários semanais.
+- Página pública de agendamento por empresa, com horários calculados no fuso
+  `America/Sao_Paulo`.
+- Reserva protegida contra conflitos e confirmação somente após pagamento
+  aprovado.
+- Stripe Connect com Checkout para Pix e cartões. Cada negócio recebe na própria
+  conta conectada; cancelamentos pelo negócio solicitam estorno integral.
+- Painel do cliente para consultar agendamentos e retomar pagamentos pendentes.
+- Painel administrativo restrito ao endereço `ADMIN_EMAIL`.
+- Tema claro/escuro e telas responsivas.
+
+Verificação de e-mail e recuperação de senha ainda não fazem parte desta versão.
+Pagamentos reais exigem uma conta Stripe aprovada, configuração do Connect e
+segredos válidos em cada ambiente; sem isso, a reserva fica indisponível.
 
 ## Requisitos
 
 - Node.js 20.9 ou superior
 - npm
+- PostgreSQL (Neon recomendado para Vercel)
+- Credenciais OAuth do Google
+- Conta Stripe com Connect habilitado para Brasil
 
 ## Executar localmente
 
 ```powershell
 npm ci
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Abra <http://localhost:3000>.
+Preencha as variáveis de ambiente em `.env.local` e abra
+<http://localhost:3000>.
 
 ## Rotas
 
-| Caminho     | Descrição                                |
-| ----------- | ---------------------------------------- |
-| `/`         | Página inicial e apresentação do produto |
-| `/login`    | Formulário de acesso com validação       |
-| `/cadastro` | Formulário de cadastro com validação     |
+| Caminho                | Descrição                                                         |
+| ---------------------- | ----------------------------------------------------------------- |
+| `/`                    | Página inicial                                                    |
+| `/login`               | Acesso de empresas, clientes e administrador                      |
+| `/cadastro`            | Cadastro de empresa                                               |
+| `/cadastro/cliente`    | Cadastro de cliente                                               |
+| `/dashboard`           | Serviços, profissionais, horários, pagamentos e agenda da empresa |
+| `/cliente`             | Agendamentos do cliente                                           |
+| `/agendar/[slug]`      | Página pública para consultar horários e reservar                 |
+| `/admin`               | Painel administrativo                                             |
+| `/admin/empresas/nova` | Cadastro administrativo de empresa                                |
+| `/api/webhooks/stripe` | Webhook de pagamentos e estornos                                  |
 
-As telas oferecem tema claro e escuro. O login Google só funciona depois de
-configurar as credenciais descritas abaixo.
+## Variáveis de ambiente
 
-## Stack
+Copie os nomes de `.env.example`; nunca coloque segredos no repositório, no
+front-end ou em mensagens:
 
-- Next.js App Router e React
-- Auth.js com Google OAuth e sessão JWT
-- TypeScript em modo `strict`
-- Tailwind CSS e estilos modulares em `src/styles`
-- Zod para validação de dados na borda
-- Vitest para testes automatizados
-- ESLint e Prettier para qualidade e formatação
+- `AUTH_GOOGLE_ID` e `AUTH_GOOGLE_SECRET`: cliente OAuth do Google.
+- `AUTH_SECRET`: segredo de sessão do Auth.js.
+- `ADMIN_EMAIL`: único e-mail autorizado ao painel `/admin`.
+- `DATABASE_URL`: conexão pooled do Neon usada pela aplicação.
+- `DIRECT_URL`: conexão direta usada pelo Prisma Migrate.
+- `APP_URL`: URL pública do app (obrigatória em produção e HTTPS).
+- `STRIPE_SECRET_KEY`: chave secreta Stripe do ambiente.
+- `STRIPE_WEBHOOK_SECRET`: segredo do endpoint Connect que recebe eventos
+  enviados por contas conectadas.
 
-## Comandos de qualidade
+### Google OAuth
+
+No Google Cloud Console, autorize:
+
+```text
+http://localhost:3000/api/auth/callback/google
+```
+
+Em produção, adicione também
+`https://seu-dominio/api/auth/callback/google`. O endereço configurado em
+`ADMIN_EMAIL` é reconhecido como administrador; outros primeiros acessos Google
+criam uma conta de cliente. Uma empresa já cadastrada pode usar Google com o
+mesmo e-mail da conta.
+
+### Banco de dados
+
+Configure um projeto PostgreSQL, preferencialmente Neon:
+
+1. Use a URL pooled do Neon em `DATABASE_URL`.
+2. Use a URL direta em `DIRECT_URL`.
+3. Gere o cliente com `npm run db:generate`.
+4. Em desenvolvimento, crie/aplique migrations com `npm run db:migrate:dev`.
+5. Em deploy, aplique as migrations versionadas com `npm run db:migrate:deploy`.
+
+O runtime usa Prisma com o adaptador Neon; o acesso ao banco fica em
+`src/repositories`, regras de negócio em `src/services` e validação de entrada
+em `src/lib/schemas`.
+
+### Stripe Connect (Pix e cartões)
+
+1. Crie uma conta Stripe e habilite o Connect para o Brasil.
+2. Configure `STRIPE_SECRET_KEY` e `APP_URL` no ambiente local.
+3. Para testar localmente, instale a Stripe CLI e encaminhe eventos Connect:
+
+   ```powershell
+   stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe
+   ```
+
+4. Copie o segredo de webhook gerado pela CLI para `STRIPE_WEBHOOK_SECRET`.
+5. Em produção, crie um endpoint Connect para
+   `https://seu-dominio/api/webhooks/stripe`, habilitado para eventos de contas
+   conectadas:
+   `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`,
+   `checkout.session.expired`,
+   `charge.refunded` e `refund.failed`.
+6. Configure a chave de produção e o segredo do endpoint somente nos segredos da
+   Vercel. Cada empresa conclui o onboarding Stripe antes de receber reservas.
+
+O Checkout apresenta Pix e cartões quando habilitados e elegíveis para a conta
+conectada. A aprovação, liquidação e disponibilidade de métodos dependem da
+análise e configuração da Stripe. Em testes, use somente cartões e dados de teste
+fornecidos pela Stripe.
+
+## Qualidade e desempenho
 
 ```powershell
 npm run typecheck
@@ -52,38 +136,22 @@ npm run format:check
 npm run build
 ```
 
-## Organização do código
+O objetivo de desempenho é FCP mobile de até 1,8 s. Avalie o build de produção
+com Lighthouse em Preview/Production e acompanhe também LCP, INP e CLS. A medição
+depende do dispositivo, rede, região e configuração do deploy; FCP não é
+garantido apenas pelo build local.
 
-- `src/app`: rotas, layouts e metadados.
+## Estrutura
+
+- `src/app`: rotas, páginas, server actions e endpoints.
 - `src/components`: componentes reutilizáveis de interface.
-- `src/lib/schemas`: schemas Zod e seus testes.
-- `src/styles`: tokens e estilos separados por página/componente.
-- `skills/`: guias de engenharia, segurança, banco de dados e deploy.
-- `AGENTS.md`: convenções e verificações obrigatórias para agentes de código.
+- `src/services`: autenticação e regras de negócio.
+- `src/repositories`: persistência Prisma.
+- `src/lib/schemas`: validação de dados com Zod.
+- `prisma/`: esquema e migrations.
+- `skills/`: manuais de engenharia do projeto.
+- `AGENTS.md`: arquitetura e verificações obrigatórias.
 
-Para futuras funcionalidades com banco, mantenha regras de negócio em services,
-acesso a dados em repositories e valide toda entrada com schemas Zod. Consulte
-`skills/feature-fullstack.md` antes de implementar um fluxo persistente.
-
-## Configurar o login com Google
-
-1. No Google Cloud Console, crie um OAuth Client ID do tipo aplicação Web.
-2. Adicione `http://localhost:3000/api/auth/callback/google` como URI de
-   redirecionamento autorizada.
-3. Copie `.env.example` para `.env.local` e preencha `AUTH_GOOGLE_ID` e
-   `AUTH_GOOGLE_SECRET` com as credenciais emitidas pelo Google.
-4. Gere `AUTH_SECRET` com `npx auth secret` e coloque o valor em `.env.local`.
-5. Reinicie o servidor de desenvolvimento.
-
-Para produção, cadastre as mesmas variáveis como segredos no ambiente da Vercel
-e adicione `https://seu-dominio/api/auth/callback/google` às URIs de
-redirecionamento autorizadas no Google Cloud Console.
-
-Nunca versione `.env.local` nem exponha essas credenciais com o prefixo
-`NEXT_PUBLIC_`. O arquivo `.env.example` contém apenas nomes de variáveis.
-
-## Deploy na Vercel
-
-Importe o repositório na Vercel, configure as variáveis OAuth no ambiente
-Production/Preview e mantenha o build padrão do Next.js (`npm run build`).
-Consulte `skills/vercel-best-practices.md` para o checklist antes de publicar.
+Não versione `.env.local`, credenciais OAuth, chaves Stripe ou URLs completas do
+banco. Consulte `skills/revisao-seguranca.md` e
+`skills/vercel-best-practices.md` antes de publicar mudanças sensíveis.

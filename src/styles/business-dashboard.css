@@ -1,0 +1,200 @@
+.business-content {
+  display: grid;
+  gap: 20px;
+}
+
+.business-welcome {
+  margin-bottom: 0;
+}
+
+.business-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.business-stat,
+.business-panel {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.business-stat {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 18px;
+  color: var(--brand);
+}
+
+.business-stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.business-stat strong {
+  grid-column: 2;
+  color: var(--text);
+  font-size: 24px;
+}
+
+.business-panel {
+  overflow: hidden;
+}
+
+.business-panel .company-panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.business-management-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.payment-connect-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 23px 22px;
+}
+
+.payment-connect-form strong {
+  font-size: 13px;
+}
+
+.payment-connect-form p,
+.workspace-muted {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.business-item-list {
+  border-top: 1px solid var(--line);
+}
+
+.business-item,
+.business-appointment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 23px;
+  border-bottom: 1px solid var(--line);
+}
+
+.business-item > div,
+.business-appointment > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.business-item strong,
+.business-appointment strong {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.business-item span,
+.business-appointment span,
+.business-appointment time {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.business-item small {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.business-item .button,
+.business-appointment .button {
+  min-height: 34px;
+  padding-inline: 10px;
+  font-size: 10px;
+}
+
+.business-professional {
+  border-bottom: 1px solid var(--line);
+}
+
+.business-professional .business-item {
+  border-bottom: 0;
+}
+
+.workspace-hours {
+  padding: 0 23px 15px;
+}
+
+.workspace-hours summary {
+  color: var(--brand);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.workspace-hours-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 10px;
+  list-style: none;
+}
+
+.workspace-hours .workspace-form {
+  padding: 10px 0 0;
+}
+
+@media (max-width: 800px) {
+  .business-management-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .business-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .business-stat {
+    min-height: 84px;
+  }
+
+  .payment-connect-form,
+  .customer-booking-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .payment-connect-form {
+    padding-inline: 18px;
+  }
+
+  .business-item,
+  .business-appointment {
+    align-items: flex-start;
+    padding-inline: 16px;
+  }
+
+  .business-appointment {
+    flex-direction: column;
+  }
+
+  .business-appointment-actions {
+    justify-items: start;
+  }
+
+  .customer-booking-actions {
+    justify-items: start;
+  }
+}

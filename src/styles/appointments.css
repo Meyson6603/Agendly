@@ -1,0 +1,68 @@
+.business-appointments {
+  border-top: 1px solid var(--line);
+}
+
+.business-appointment-actions,
+.customer-booking-actions {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.appointment-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.status-confirmed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-pending_payment {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-cancelled {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.customer-bookings {
+  display: grid;
+  gap: 12px;
+}
+
+.customer-booking-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.customer-booking-card h2 {
+  margin: 10px 0 4px;
+  font-size: 16px;
+}
+
+.customer-booking-card p,
+.customer-booking-card time {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.customer-booking-actions .button {
+  min-height: 38px;
+  font-size: 11px;
+}

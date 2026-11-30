@@ -7,3 +7,10 @@
 @import "../styles/responsive.css";
 @import "../styles/auth-layout.css";
 @import "../styles/auth-fields.css";
+@import "../styles/admin.css";
+@import "../styles/admin-companies.css";
+@import "../styles/admin-forms.css";
+@import "../styles/business-dashboard.css";
+@import "../styles/business-forms.css";
+@import "../styles/appointments.css";
+@import "../styles/booking.css";

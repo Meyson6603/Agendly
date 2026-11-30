@@ -2,11 +2,15 @@
 
 import { signIn } from "next-auth/react";
 
-export function GoogleSignInButton() {
+type GoogleSignInButtonProps = {
+  redirectTo?: string;
+};
+
+export function GoogleSignInButton({ redirectTo = "/" }: GoogleSignInButtonProps) {
   return (
     <button
       className="auth-provider-button"
-      onClick={() => void signIn("google", { redirectTo: "/" })}
+      onClick={() => void signIn("google", { redirectTo })}
       type="button"
     >
       <svg aria-hidden="true" className="google-mark" viewBox="0 0 48 48">
