@@ -57,7 +57,8 @@ export function BusinessAppointments({
               <div>
                 <strong>{appointment.service.name}</strong>
                 <span>
-                  {appointment.customer.name} · {appointment.professional.name}
+                  {appointment.customer?.name ?? "Cliente removido"} ·{" "}
+                  {appointment.professional.name}
                 </span>
                 <time dateTime={appointment.startsAt.toISOString()}>
                   {formatAppointment(appointment.startsAt, timeZone)}
