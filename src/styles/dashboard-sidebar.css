@@ -10,7 +10,22 @@
   box-shadow:
     var(--shadow),
     0 0 45px rgba(225, 29, 72, 0.08);
-  transform: rotate(1deg);
+}
+
+@keyframes dashboard-preview-parallax {
+  to {
+    transform: translateY(72px);
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dashboard-preview {
+      animation: dashboard-preview-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0% 16%;
+    }
+  }
 }
 
 .preview-sidebar {

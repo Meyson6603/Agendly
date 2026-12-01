@@ -5,20 +5,21 @@ import { useActionState } from "react";
 import { registerAction } from "@/app/cadastro/actions";
 import { registerCustomerAction } from "@/app/[slug]/cadastro/actions";
 import { loginAction } from "@/app/login/actions";
+import { BusinessSignupFields } from "@/components/business-signup-fields";
 import { AuthField } from "@/components/auth-field";
-import { BusinessPlanField } from "@/components/business-plan-field";
 import { getCompanySlugFromReturnTo } from "@/lib/auth/return-to";
-import { companyCategories } from "@/lib/schemas/company";
+import type { BusinessPlanValue } from "@/lib/business-plans";
 import type { AuthFormState } from "@/lib/schemas/auth";
 
 type AuthFormProps = {
   mode: "login" | "signup" | "customer-signup";
   returnTo?: string;
+  selectedPlan?: BusinessPlanValue;
 };
 
 const initialState: AuthFormState = {};
 
-export function AuthForm({ mode, returnTo }: AuthFormProps) {
+export function AuthForm({ mode, returnTo, selectedPlan }: AuthFormProps) {
   const isBusinessSignup = mode === "signup";
   const isCustomerSignup = mode === "customer-signup";
   const isSignup = isBusinessSignup || isCustomerSignup;
@@ -39,10 +40,17 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
       : "/login";
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
+    <form action={formAction} className="auth-form">
       {returnTo && <input name="returnTo" type="hidden" value={returnTo} />}
-      {isSignup && (
-        <>
+      {isBusinessSignup ? (
+        <BusinessSignupFields
+          errors={state.fieldErrors}
+          initialValues={state.values}
+          key={state.revision}
+          selectedPlan={selectedPlan}
+        />
+      ) : (
+        isCustomerSignup && (
           <AuthField
             autoComplete="name"
             error={state.fieldErrors?.name}
@@ -51,83 +59,19 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
             placeholder="Como podemos te chamar?"
             required
           />
-          {isBusinessSignup && (
-            <>
-              <AuthField
-                autoComplete="organization"
-                error={state.fieldErrors?.businessName}
-                id="businessName"
-                label="Nome do seu negócio"
-                placeholder="Ex.: Ateliê Bela"
-                required
-              />
-              <div className="field">
-                <label htmlFor="slug">Endereço público (slug)</label>
-                <input
-                  aria-describedby={
-                    state.fieldErrors?.slug ? "slug-hint slug-error" : "slug-hint"
-                  }
-                  aria-invalid={Boolean(state.fieldErrors?.slug)}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  className={state.fieldErrors?.slug ? "input input-error" : "input"}
-                  id="slug"
-                  maxLength={160}
-                  name="slug"
-                  placeholder="meu-espaco"
-                />
-                <span className="field-hint" id="slug-hint">
-                  Opcional. O link da empresa usará este identificador; vazio gera um
-                  endereço automaticamente.
-                </span>
-                {state.fieldErrors?.slug && (
-                  <span className="field-error" id="slug-error">
-                    {state.fieldErrors.slug}
-                  </span>
-                )}
-              </div>
-              <div className="field">
-                <label htmlFor="category">Tipo de negócio</label>
-                <select
-                  aria-describedby={
-                    state.fieldErrors?.category ? "category-error" : undefined
-                  }
-                  aria-invalid={Boolean(state.fieldErrors?.category)}
-                  className={state.fieldErrors?.category ? "input input-error" : "input"}
-                  defaultValue=""
-                  id="category"
-                  name="category"
-                  required
-                >
-                  <option disabled value="">
-                    Selecione uma categoria
-                  </option>
-                  {companyCategories.map((category) => (
-                    <option key={category.value} value={category.value}>
-                      {category.label}
-                    </option>
-                  ))}
-                </select>
-                {state.fieldErrors?.category && (
-                  <span className="field-error" id="category-error">
-                    {state.fieldErrors.category}
-                  </span>
-                )}
-              </div>
-              <BusinessPlanField error={state.fieldErrors?.plan} />
-            </>
-          )}
-        </>
+        )
       )}
-      <AuthField
-        autoComplete="email"
-        error={state.fieldErrors?.email}
-        id="email"
-        label="E-mail"
-        placeholder="voce@exemplo.com"
-        required
-        type="email"
-      />
+      {!isBusinessSignup && (
+        <AuthField
+          autoComplete="email"
+          error={state.fieldErrors?.email}
+          id="email"
+          label="E-mail"
+          placeholder="voce@exemplo.com"
+          required
+          type="email"
+        />
+      )}
       {(!isSignup || isCustomerSignup) && (
         <AuthField
           autoComplete={isSignup ? "new-password" : "current-password"}
@@ -141,7 +85,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
           type="password"
         />
       )}
-      {isSignup && (
+      {isCustomerSignup && (
         <div className="terms-field">
           <input
             aria-describedby={state.fieldErrors?.terms ? "terms-error" : undefined}
