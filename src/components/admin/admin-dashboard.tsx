@@ -10,6 +10,7 @@ import {
 import { companyCategoryLabels, companyStatuses } from "@/lib/schemas/company";
 import type { CompanyDashboardData } from "@/services/company.service";
 import { CompanyRetentionAction } from "./company-retention-action";
+import { getCompanyLifecycleAction } from "@/lib/company-retention";
 
 type AdminDashboardProps = {
   data: CompanyDashboardData;
@@ -110,16 +111,10 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                       <span>{company.contactEmail}</span>
                     </td>
                     <td>
-                      {company.status === "ACTIVE" ||
-                      (company.stripeSubscriptionId &&
-                        company.subscriptionStatus !== "CANCELED") ? (
-                        <CompanyRetentionAction
-                          companyId={company.id}
-                          isRetry={company.status === "INACTIVE"}
-                        />
-                      ) : (
-                        <span className="company-date">Sem ações pendentes</span>
-                      )}
+                      <CompanyRetentionAction
+                        action={getCompanyLifecycleAction(company)}
+                        companyId={company.id}
+                      />
                     </td>
                     <td>
                       {company.status === "ACTIVE" ? (

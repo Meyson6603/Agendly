@@ -174,6 +174,11 @@ inativa, o painel permite tentar novamente e a anonimização aguarda a confirma
 do cancelamento. Não há reativação pelo painel; uma nova assinatura é necessária
 para voltar à plataforma.
 
+Empresas ativas mostram a ação **Inativar**. Depois que estiverem inativas e a
+assinatura Stripe cancelada, o painel mostra **Excluir**, que anonimiza os dados
+pessoais imediatamente, preservando agendamentos e valores. Se a exclusão manual
+não for solicitada, a rotina automática faz essa anonimização após seis meses.
+
 Após seis meses completos de inatividade, a rotina diária preserva os registros
 de agendamentos, pagamentos, datas e valores, mas anonimiza os dados locais da
 empresa e desvincula clientes sem outros agendamentos. A migration cria o prazo
