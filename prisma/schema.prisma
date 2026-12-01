@@ -78,6 +78,8 @@ model Company {
   businessPlan         BusinessPlan       @default(SOLO)
   subscriptionStatus   SubscriptionStatus @default(ACTIVE)
   status               CompanyStatus      @default(ACTIVE)
+  deactivatedAt        DateTime?
+  anonymizedAt         DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   users                User[]
@@ -88,6 +90,7 @@ model Company {
   businessSignup       BusinessSignup?
 
   @@index([status, createdAt])
+  @@index([status, deactivatedAt])
 }
 
 model BusinessSignup {
@@ -182,8 +185,8 @@ model Appointment {
   service                 Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   professionalId          String
   professional            Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
-  customerId              String
-  customer                User              @relation("CustomerAppointments", fields: [customerId], references: [id], onDelete: Restrict)
+  customerId              String?
+  customer                User?             @relation("CustomerAppointments", fields: [customerId], references: [id], onDelete: SetNull)
   startsAt                DateTime
   endsAt                  DateTime
   priceCents              Int

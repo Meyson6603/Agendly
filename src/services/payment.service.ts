@@ -66,6 +66,7 @@ export async function createAppointmentCheckoutSession(
   if (
     !appointment ||
     appointment.status !== "PENDING_PAYMENT" ||
+    !appointment.customer ||
     !appointment.company.slug ||
     !appointment.company.stripeAccountId
   ) {

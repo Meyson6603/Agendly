@@ -79,6 +79,42 @@
   gap: 6px;
 }
 
+.company-retention-action-wrap {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  white-space: normal;
+}
+
+.company-retention-action {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: #b91c1c;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.company-retention-action:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.company-retention-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.company-retention-message {
+  max-width: 260px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .company-empty-state {
   display: grid;
   justify-items: center;

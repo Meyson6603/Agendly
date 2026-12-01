@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { companyCategoryLabels, companyStatuses } from "@/lib/schemas/company";
 import type { CompanyDashboardData } from "@/services/company.service";
+import { CompanyRetentionAction } from "./company-retention-action";
 
 type AdminDashboardProps = {
   data: CompanyDashboardData;
@@ -97,6 +98,8 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                   <th>Categoria</th>
                   <th>Status</th>
                   <th>Cadastro</th>
+                  <th>Retenção</th>
+                  <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,6 +137,27 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                         <CalendarDays size={14} />
                         {dateFormatter.format(company.createdAt)}
                       </span>
+                    </td>
+                    <td>
+                      {company.anonymizeOn ? (
+                        <span className="company-date">
+                          Anonimiza em {dateFormatter.format(company.anonymizeOn)}
+                        </span>
+                      ) : (
+                        <span className="company-date">Sem prazo definido</span>
+                      )}
+                    </td>
+                    <td>
+                      {company.status === "ACTIVE" ||
+                      (company.stripeSubscriptionId &&
+                        company.subscriptionStatus !== "CANCELED") ? (
+                        <CompanyRetentionAction
+                          companyId={company.id}
+                          isRetry={company.status === "INACTIVE"}
+                        />
+                      ) : (
+                        <span className="company-date">Sem ações pendentes</span>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -60,6 +60,7 @@ Preencha as variáveis de ambiente em `.env.local` e abra
 | `/agendar/<slug>`              | Rota antiga mantida para compatibilidade                     |
 | `/admin`                       | Painel administrativo de empresas                            |
 | `/admin/empresas/nova`         | Instruções para iniciar uma assinatura empresarial           |
+| `/api/cron/company-retention`  | Rotina protegida de anonimização de empresas expiradas       |
 | `/api/webhooks/stripe`         | Webhook Connect de pagamentos e estornos                     |
 | `/api/webhooks/stripe-billing` | Webhook da plataforma para assinaturas empresariais          |
 
@@ -91,6 +92,8 @@ front-end ou em mensagens:
   enviados por contas conectadas.
 - `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`: segredo do endpoint de eventos de
   assinatura da plataforma Stripe.
+- `CRON_SECRET`: segredo aleatório (mínimo 16 caracteres) usado para autenticar
+  a rotina de retenção agendada na Vercel.
 
 ### Google OAuth
 
@@ -162,6 +165,24 @@ em `src/lib/schemas`.
    Vercel. Habilite/configure o Customer Portal da Stripe para permitir que os
    responsáveis gerenciem cobrança. Cada empresa também conclui o onboarding
    Stripe Connect antes de receber pagamentos de reservas.
+
+### Retenção de empresas
+
+No painel `/admin`, inativar uma empresa encerra seu acesso e tenta cancelar
+imediatamente a assinatura Stripe. Se o cancelamento falhar, a empresa continua
+inativa, o painel permite tentar novamente e a anonimização aguarda a confirmação
+do cancelamento. Não há reativação pelo painel; uma nova assinatura é necessária
+para voltar à plataforma.
+
+Após seis meses completos de inatividade, a rotina diária preserva os registros
+de agendamentos, pagamentos, datas e valores, mas anonimiza os dados locais da
+empresa e desvincula clientes sem outros agendamentos. A migration cria o prazo
+inicial de seis meses para empresas que já estavam inativas.
+
+Configure `CRON_SECRET` nos ambientes Production e Preview da Vercel. A Vercel
+executa o cron definido em `vercel.json` na implantação Production (03:00 UTC);
+em Preview, a rota pode ser testada manualmente com o mesmo cabeçalho
+`Authorization: Bearer <CRON_SECRET>`. Nunca exponha esse segredo no front-end.
 
 O Checkout apresenta Pix e cartões quando habilitados e elegíveis para a conta
 conectada. A aprovação, liquidação e disponibilidade de métodos dependem da

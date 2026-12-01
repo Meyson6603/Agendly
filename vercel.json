@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/company-retention",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
