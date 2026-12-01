@@ -127,7 +127,8 @@ em `src/lib/schemas`.
 3. Para testar localmente, instale a Stripe CLI e encaminhe eventos Connect:
 
    ```powershell
-   stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe
+   stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe `
+     --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded,refund.failed"
    ```
 
 4. Copie o segredo gerado pelo primeiro listener para `STRIPE_WEBHOOK_SECRET`.
@@ -135,7 +136,8 @@ em `src/lib/schemas`.
    assinaturas:
 
    ```powershell
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe-billing
+   stripe listen --forward-to localhost:3000/api/webhooks/stripe-billing `
+     --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted"
    ```
 
 6. Copie o segredo desse listener para `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`.
