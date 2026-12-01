@@ -94,12 +94,12 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
               <thead>
                 <tr>
                   <th>Empresa</th>
+                  <th>Ação</th>
                   <th>Página pública</th>
                   <th>Categoria</th>
                   <th>Status</th>
                   <th>Cadastro</th>
                   <th>Retenção</th>
-                  <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -108,6 +108,18 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                     <td>
                       <strong>{company.name}</strong>
                       <span>{company.contactEmail}</span>
+                    </td>
+                    <td>
+                      {company.status === "ACTIVE" ||
+                      (company.stripeSubscriptionId &&
+                        company.subscriptionStatus !== "CANCELED") ? (
+                        <CompanyRetentionAction
+                          companyId={company.id}
+                          isRetry={company.status === "INACTIVE"}
+                        />
+                      ) : (
+                        <span className="company-date">Sem ações pendentes</span>
+                      )}
                     </td>
                     <td>
                       {company.status === "ACTIVE" ? (
@@ -145,18 +157,6 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                         </span>
                       ) : (
                         <span className="company-date">Sem prazo definido</span>
-                      )}
-                    </td>
-                    <td>
-                      {company.status === "ACTIVE" ||
-                      (company.stripeSubscriptionId &&
-                        company.subscriptionStatus !== "CANCELED") ? (
-                        <CompanyRetentionAction
-                          companyId={company.id}
-                          isRetry={company.status === "INACTIVE"}
-                        />
-                      ) : (
-                        <span className="company-date">Sem ações pendentes</span>
                       )}
                     </td>
                   </tr>
