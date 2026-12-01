@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { AuthLoading } from "@/components/auth-loading";
 import { AuthPanel } from "@/components/auth-panel";
 import { getCompanySlugFromReturnTo, getSafeReturnTo } from "@/lib/auth/return-to";
 import { getPublicBookingPage } from "@/services/appointment.service";
@@ -34,7 +35,7 @@ async function CustomerSignupContent({ params, searchParams }: CustomerSignupPag
 
 export default function CustomerSignupPage(props: CustomerSignupPageProps) {
   return (
-    <Suspense fallback={<main className="auth-page">Carregando cadastro...</main>}>
+    <Suspense fallback={<AuthLoading label="Preparando seu cadastro..." />}>
       <CustomerSignupContent {...props} />
     </Suspense>
   );

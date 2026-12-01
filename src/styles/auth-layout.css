@@ -5,6 +5,55 @@
   background: var(--surface);
 }
 
+.auth-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0, var(--brand-soft), transparent 30%), var(--page);
+}
+
+.auth-loading-card {
+  display: grid;
+  width: min(100%, 340px);
+  justify-items: center;
+  gap: 20px;
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.auth-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: auth-loading-spin 800ms linear infinite;
+}
+
+.auth-loading-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@keyframes auth-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-loading-spinner {
+    animation: none;
+    border-color: var(--brand);
+  }
+}
+
 .auth-confirmation-page {
   grid-template-columns: 1fr;
 }

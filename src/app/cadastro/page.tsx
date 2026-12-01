@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AuthLoading } from "@/components/auth-loading";
 import { AuthPanel } from "@/components/auth-panel";
 
 type SignupPageProps = PageProps<"/cadastro">;
@@ -22,7 +23,7 @@ async function SignupContent({ searchParams }: SignupPageProps) {
 
 export default function SignupPage(props: SignupPageProps) {
   return (
-    <Suspense fallback={<main className="auth-page">Carregando cadastro...</main>}>
+    <Suspense fallback={<AuthLoading label="Preparando seu cadastro..." />}>
       <SignupContent {...props} />
     </Suspense>
   );
