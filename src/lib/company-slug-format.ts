@@ -9,7 +9,7 @@ const reservedCompanySlugs = new Set([
   "login",
 ]);
 
-const companySlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const companySlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function hasValidCompanySlugFormat(value: string): boolean {
   return companySlugPattern.test(value);

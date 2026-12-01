@@ -39,7 +39,19 @@ export type CustomerRegisterInput = z.infer<typeof customerRegisterSchema>;
 export type AuthFormField =
   "name" | "businessName" | "slug" | "category" | "plan" | "email" | "password" | "terms";
 
+export type BusinessSignupFormValues = {
+  name: string;
+  businessName: string;
+  slug: string;
+  category: string;
+  plan: string;
+  email: string;
+  terms: boolean;
+};
+
 export type AuthFormState = {
   fieldErrors?: Partial<Record<AuthFormField, string>>;
   message?: string;
+  revision?: number;
+  values?: BusinessSignupFormValues;
 };

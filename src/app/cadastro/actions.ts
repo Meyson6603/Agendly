@@ -6,6 +6,10 @@ import { Prisma } from "@/generated/prisma/client";
 import { signIn } from "@/auth";
 import { BUSINESS_GOOGLE_LOGIN_COOKIE } from "@/lib/auth/business-google-login";
 import {
+  getBusinessSignupFormValues,
+  normalizeBusinessSignupCategory,
+} from "@/lib/auth/business-signup-form";
+import {
   BusinessSignupCheckoutStartingError,
   BusinessSignupConflictError,
   BusinessSignupProcessingError,
@@ -30,17 +34,31 @@ export async function beginBusinessGoogleSignIn() {
 }
 
 export async function registerAction(
-  _previousState: AuthFormState,
+  previousState: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const result = registerSchema.safeParse(Object.fromEntries(formData.entries()));
+  const values = getBusinessSignupFormValues(formData);
+  const returnWithValues = (state: AuthFormState): AuthFormState => ({
+    ...state,
+    revision: (previousState.revision ?? 0) + 1,
+    values,
+  });
+  const formDataEntries = Object.fromEntries(formData.entries());
+  const submittedCategory = formDataEntries.category;
+  const result = registerSchema.safeParse({
+    ...formDataEntries,
+    category:
+      typeof submittedCategory === "string"
+        ? normalizeBusinessSignupCategory(submittedCategory)
+        : submittedCategory,
+  });
   if (!result.success) {
-    return { fieldErrors: getAuthFieldErrors(result.error.issues) };
+    return returnWithValues({ fieldErrors: getAuthFieldErrors(result.error.issues) });
   }
   if (result.data.email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
-    return {
+    return returnWithValues({
       fieldErrors: { email: "Este e-mail está reservado ao administrador." },
-    };
+    });
   }
 
   let destination: string;
@@ -48,15 +66,15 @@ export async function registerAction(
     destination = await startBusinessSignupCheckout(result.data);
   } catch (error) {
     if (error instanceof BusinessSignupConflictError) {
-      return { fieldErrors: { [error.field]: error.message } };
+      return returnWithValues({ fieldErrors: { [error.field]: error.message } });
     }
     if (error instanceof BusinessSignupCheckoutStartingError) {
-      return { message: error.message };
+      return returnWithValues({ message: error.message });
     }
     if (error instanceof BusinessSignupProcessingError) {
       destination = `/cadastro/confirmacao?session_id=${encodeURIComponent(error.sessionId)}`;
     } else if (error instanceof PaymentConfigurationError) {
-      return { message: error.message };
+      return returnWithValues({ message: error.message });
     } else if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
@@ -67,14 +85,14 @@ export async function registerAction(
         (typeof target === "string" && target.includes("slug"))
           ? "slug"
           : "email";
-      return {
+      return returnWithValues({
         fieldErrors: {
           [field]:
             field === "slug"
               ? "Este endereço já está sendo usado. Escolha outro."
               : "Este e-mail já possui uma conta. Faça login.",
         },
-      };
+      });
     } else {
       throw error;
     }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
+import { registerSchema } from "@/lib/schemas/auth";
 
 type SignupPageProps = PageProps<"/cadastro">;
 
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
 
 async function SignupContent({ searchParams }: SignupPageProps) {
   const params = await searchParams;
+  const parsedPlan = registerSchema.shape.plan.safeParse(params.plano);
 
   return (
     <AuthPanel
-      businessGoogleLoginError={params.error === "business-google-login"}
       mode="signup"
+      selectedPlan={parsedPlan.success ? parsedPlan.data : undefined}
     />
   );
 }

@@ -4,20 +4,16 @@ import { AuthForm } from "@/components/auth-form";
 import { Brand } from "@/components/brand";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import type { BusinessPlanValue } from "@/lib/business-plans";
 
 type AuthPanelProps = {
-  businessGoogleLoginError?: boolean;
   mode: "login" | "signup" | "customer-signup";
   returnTo?: string;
   companyName?: string;
+  selectedPlan?: BusinessPlanValue;
 };
 
-export function AuthPanel({
-  businessGoogleLoginError = false,
-  mode,
-  returnTo,
-  companyName,
-}: AuthPanelProps) {
+export function AuthPanel({ mode, returnTo, companyName, selectedPlan }: AuthPanelProps) {
   const isBusinessSignup = mode === "signup";
   const isCustomerSignup = mode === "customer-signup";
   const isSignup = isBusinessSignup || isCustomerSignup;
@@ -85,23 +81,6 @@ export function AuthPanel({
                 ? `Crie sua conta para agendar com ${companyName ?? "este estabelecimento"}.`
                 : "Acesse sua conta para cuidar dos seus agendamentos."}
           </p>
-          {isBusinessSignup && businessGoogleLoginError && (
-            <p aria-live="polite" className="form-message auth-login-error" role="alert">
-              Não encontramos uma conta empresarial ativa para esse Google. Use o e-mail
-              vinculado à assinatura ou conclua o cadastro abaixo.
-            </p>
-          )}
-          {isBusinessSignup && (
-            <div className="auth-providers">
-              <GoogleSignInButton businessOnly label="Entrar com Google" />
-              <p className="auth-provider-note">
-                Para empresas com assinatura ativa, use o e-mail do responsável.
-              </p>
-              <div className="auth-divider">
-                <span>ou cadastre sua empresa</span>
-              </div>
-            </div>
-          )}
           {!isSignup && (
             <div className="auth-providers">
               <GoogleSignInButton
@@ -117,7 +96,7 @@ export function AuthPanel({
               </div>
             </div>
           )}
-          <AuthForm mode={mode} returnTo={returnTo} />
+          <AuthForm mode={mode} returnTo={returnTo} selectedPlan={selectedPlan} />
           <div className="auth-note">
             <span>Um lugar para organizar sua rotina.</span>
             <ArrowUpRight aria-hidden="true" size={15} />
