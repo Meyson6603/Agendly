@@ -4,13 +4,16 @@
     gap: 38px;
   }
 
+  .pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hero-copy {
     max-width: 660px;
   }
 
   .dashboard-preview {
     max-width: 680px;
-    transform: none;
   }
 }
 
@@ -52,6 +55,10 @@
   }
 
   .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pricing-grid {
     grid-template-columns: 1fr;
   }
 

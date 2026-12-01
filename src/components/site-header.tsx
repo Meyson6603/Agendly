@@ -9,6 +9,7 @@ export function SiteHeader() {
         <Brand />
         <nav aria-label="Navegação principal" className="main-nav">
           <a href="#recursos">Recursos</a>
+          <a href="#planos">Planos</a>
           <a href="#segmentos">Para quem</a>
           <a href="#sobre">Sobre</a>
         </nav>
@@ -17,9 +18,9 @@ export function SiteHeader() {
           <Link className="button button-quiet header-login" href="/login">
             Entrar
           </Link>
-          <Link className="button button-primary header-signup" href="/cadastro">
-            Começar grátis
-          </Link>
+          <a className="button button-primary header-signup" href="#planos">
+            Ver planos
+          </a>
         </div>
       </div>
     </header>

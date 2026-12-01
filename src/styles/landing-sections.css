@@ -3,6 +3,23 @@
   background: var(--surface);
 }
 
+.scroll-reveal {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(56px) scale(0.97);
+  transition:
+    opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
 .benefit-items {
   display: flex;
   min-height: 74px;
@@ -69,6 +86,14 @@
   border-color: var(--brand-border);
 }
 
+.feature-grid > .scroll-reveal:nth-child(2) {
+  transition-delay: 120ms;
+}
+
+.feature-grid > .scroll-reveal:nth-child(3) {
+  transition-delay: 240ms;
+}
+
 .feature-icon {
   display: grid;
   width: 43px;
@@ -102,8 +127,108 @@
   line-height: 1.7;
 }
 
+.pricing-section {
+  background: var(--surface-soft);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 24px;
+}
+
+.pricing-card {
+  display: flex;
+  min-height: 330px;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-border);
+}
+
+.pricing-card h3 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+
+.pricing-capacity {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pricing-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 24px 0;
+}
+
+.pricing-amount strong {
+  font-size: clamp(30px, 3.2vw, 40px);
+  letter-spacing: -0.06em;
+}
+
+.pricing-amount span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pricing-details {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  list-style: none;
+}
+
+.pricing-details li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pricing-details svg {
+  flex: 0 0 auto;
+  color: var(--brand);
+}
+
+.pricing-card .button {
+  width: 100%;
+  margin-top: auto;
+}
+
+.pricing-grid > .scroll-reveal:nth-child(2) {
+  transition-delay: 120ms;
+}
+
+.pricing-grid > .scroll-reveal:nth-child(3) {
+  transition-delay: 240ms;
+}
+
+.pricing-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
 .audience-section {
-  padding-top: 0;
+  padding-top: 48px;
 }
 
 .audience-card {
