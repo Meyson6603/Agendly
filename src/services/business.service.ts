@@ -14,6 +14,12 @@ import {
   setServiceActive,
   upsertProfessionalHours,
 } from "@/repositories/business.repository";
+import {
+  BusinessPlanLimitError,
+  BusinessSubscriptionInactiveError,
+} from "@/lib/domain-errors";
+import { businessPlans } from "@/lib/business-plans";
+import { findCompanySubscription } from "@/repositories/business-subscription.repository";
 import type {
   professionalSchema,
   serviceSchema,
@@ -51,8 +57,32 @@ export function changeServiceActive(
   return setServiceActive(companyId, serviceId, isActive);
 }
 
-export function addBusinessProfessional(companyId: string, input: ProfessionalInput) {
-  return createBusinessProfessional({ companyId, name: input.name });
+export async function addBusinessProfessional(
+  companyId: string,
+  input: ProfessionalInput,
+) {
+  const company = await findCompanySubscription(companyId);
+  if (!company) {
+    throw new Error("Empresa não encontrada.");
+  }
+  if (
+    company.subscriptionStatus !== "ACTIVE" &&
+    company.subscriptionStatus !== "TRIALING"
+  ) {
+    throw new BusinessSubscriptionInactiveError();
+  }
+
+  const professional = await createBusinessProfessional({
+    companyId,
+    name: input.name,
+    maxProfessionals: businessPlans[company.businessPlan].maxProfessionals,
+  });
+  if (!professional) {
+    throw new BusinessPlanLimitError(
+      businessPlans[company.businessPlan].maxProfessionals,
+    );
+  }
+  return professional;
 }
 
 export async function saveWorkingHours(companyId: string, input: WorkingHoursInput) {

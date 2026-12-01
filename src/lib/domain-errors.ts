@@ -18,3 +18,45 @@ export class PaymentAccountNotReadyError extends Error {
     this.name = "PaymentAccountNotReadyError";
   }
 }
+
+export class BusinessSignupConflictError extends Error {
+  constructor(
+    readonly field: "email" | "slug",
+    message: string,
+  ) {
+    super(message);
+    this.name = "BusinessSignupConflictError";
+  }
+}
+
+export class BusinessSignupProcessingError extends Error {
+  constructor(readonly sessionId: string) {
+    super(
+      "A confirmação do pagamento está em andamento. Aguarde antes de tentar novamente.",
+    );
+    this.name = "BusinessSignupProcessingError";
+  }
+}
+
+export class BusinessSignupCheckoutStartingError extends Error {
+  constructor() {
+    super(
+      "Seu checkout está sendo preparado. Aguarde alguns instantes e tente novamente.",
+    );
+    this.name = "BusinessSignupCheckoutStartingError";
+  }
+}
+
+export class BusinessPlanLimitError extends Error {
+  constructor(maxProfessionals: number) {
+    super(`Seu plano permite até ${maxProfessionals} profissionais ativos.`);
+    this.name = "BusinessPlanLimitError";
+  }
+}
+
+export class BusinessSubscriptionInactiveError extends Error {
+  constructor() {
+    super("Regularize sua assinatura para adicionar profissionais.");
+    this.name = "BusinessSubscriptionInactiveError";
+  }
+}

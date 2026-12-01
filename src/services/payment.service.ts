@@ -99,7 +99,7 @@ export async function createAppointmentCheckoutSession(
       customer_email: appointment.customer.email,
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       success_url: `${origin}/cliente?checkout=success`,
-      cancel_url: `${origin}/agendar/${appointment.company.slug}?payment=cancelled`,
+      cancel_url: `${origin}/${appointment.company.slug}?payment=cancelled`,
       metadata: {
         appointmentId: appointment.id,
         companyId: appointment.companyId,

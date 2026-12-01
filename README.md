@@ -5,8 +5,11 @@ espaços de estética e outros negócios que atendem com hora marcada.
 
 ## Funcionalidades
 
-- Cadastro e login de empresas por e-mail/senha.
-- Login e criação de contas de clientes por e-mail/senha ou Google.
+- Cadastro empresarial com escolha de plano e pagamento recorrente por Stripe
+  Checkout; o espaço só é provisionado após a assinatura ficar ativa.
+- Responsáveis acessam o espaço com Google usando o mesmo e-mail do checkout.
+- Contas de clientes finais iniciadas pelo link da empresa; os agendamentos ficam
+  vinculados ao negócio escolhido.
 - Painel da empresa para cadastrar serviços, profissionais e horários semanais.
 - Página pública de agendamento por empresa, com horários calculados no fuso
   `America/Sao_Paulo`.
@@ -19,8 +22,9 @@ espaços de estética e outros negócios que atendem com hora marcada.
 - Tema claro/escuro e telas responsivas.
 
 Verificação de e-mail e recuperação de senha ainda não fazem parte desta versão.
-Pagamentos reais exigem uma conta Stripe aprovada, configuração do Connect e
-segredos válidos em cada ambiente; sem isso, a reserva fica indisponível.
+Pagamentos e assinaturas reais exigem uma conta Stripe aprovada, configuração do
+Connect, dois endpoints de webhook e segredos válidos em cada ambiente. O
+cadastro empresarial fica bloqueado até a configuração do webhook de assinaturas.
 
 ## Requisitos
 
@@ -43,18 +47,33 @@ Preencha as variáveis de ambiente em `.env.local` e abra
 
 ## Rotas
 
-| Caminho                | Descrição                                                         |
-| ---------------------- | ----------------------------------------------------------------- |
-| `/`                    | Página inicial                                                    |
-| `/login`               | Acesso de empresas, clientes e administrador                      |
-| `/cadastro`            | Cadastro de empresa                                               |
-| `/cadastro/cliente`    | Cadastro de cliente                                               |
-| `/dashboard`           | Serviços, profissionais, horários, pagamentos e agenda da empresa |
-| `/cliente`             | Agendamentos do cliente                                           |
-| `/agendar/[slug]`      | Página pública para consultar horários e reservar                 |
-| `/admin`               | Painel administrativo                                             |
-| `/admin/empresas/nova` | Cadastro administrativo de empresa                                |
-| `/api/webhooks/stripe` | Webhook de pagamentos e estornos                                  |
+| Caminho                        | Descrição                                                    |
+| ------------------------------ | ------------------------------------------------------------ |
+| `/`                            | Página inicial                                               |
+| `/login`                       | Acesso de empresas, clientes e administrador                 |
+| `/cadastro`                    | Cadastro de empresa                                          |
+| `/cadastro/confirmacao`        | Status da confirmação da assinatura                          |
+| `/<slug>/cadastro`             | Cadastro de cliente dentro da página da empresa              |
+| `/dashboard`                   | Plano, cobrança, serviços, profissionais, horários e agenda  |
+| `/cliente`                     | Agendamentos do cliente                                      |
+| `/<slug>`                      | Página pública da empresa para consultar horários e reservar |
+| `/agendar/<slug>`              | Rota antiga mantida para compatibilidade                     |
+| `/admin`                       | Painel administrativo de empresas                            |
+| `/admin/empresas/nova`         | Instruções para iniciar uma assinatura empresarial           |
+| `/api/webhooks/stripe`         | Webhook Connect de pagamentos e estornos                     |
+| `/api/webhooks/stripe-billing` | Webhook da plataforma para assinaturas empresariais          |
+
+O cadastro de clientes finais deve ser iniciado na página da empresa, em
+`/<slug>/cadastro`; não existe cadastro global de clientes. No cadastro
+empresarial, escolha um plano, defina o endereço público (opcional)
+e conclua o checkout. A empresa e o acesso do responsável são provisionados
+após a confirmação; o responsável entra com Google usando o e-mail do checkout.
+
+| Plano  | Profissionais ativos | Preço mensal |
+| ------ | -------------------- | ------------ |
+| Solo   | 1                    | R$ 39,90     |
+| Equipe | Até 4                | R$ 79,90     |
+| Studio | Até 10               | R$ 149,90    |
 
 ## Variáveis de ambiente
 
@@ -70,6 +89,8 @@ front-end ou em mensagens:
 - `STRIPE_SECRET_KEY`: chave secreta Stripe do ambiente.
 - `STRIPE_WEBHOOK_SECRET`: segredo do endpoint Connect que recebe eventos
   enviados por contas conectadas.
+- `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`: segredo do endpoint de eventos de
+  assinatura da plataforma Stripe.
 
 ### Google OAuth
 
@@ -109,8 +130,16 @@ em `src/lib/schemas`.
    stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe
    ```
 
-4. Copie o segredo de webhook gerado pela CLI para `STRIPE_WEBHOOK_SECRET`.
-5. Em produção, crie um endpoint Connect para
+4. Copie o segredo gerado pelo primeiro listener para `STRIPE_WEBHOOK_SECRET`.
+5. Em outro terminal, encaminhe eventos da conta da plataforma para o webhook de
+   assinaturas:
+
+   ```powershell
+   stripe listen --forward-to localhost:3000/api/webhooks/stripe-billing
+   ```
+
+6. Copie o segredo desse listener para `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`.
+7. Em produção, crie um endpoint Connect para
    `https://seu-dominio/api/webhooks/stripe`, habilitado para eventos de contas
    conectadas:
    `checkout.session.completed`,
@@ -118,8 +147,19 @@ em `src/lib/schemas`.
    `checkout.session.async_payment_failed`,
    `checkout.session.expired`,
    `charge.refunded` e `refund.failed`.
-6. Configure a chave de produção e o segredo do endpoint somente nos segredos da
-   Vercel. Cada empresa conclui o onboarding Stripe antes de receber reservas.
+8. Crie outro endpoint, para eventos da conta da plataforma, em
+   `https://seu-dominio/api/webhooks/stripe-billing`, com:
+   `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`,
+   `checkout.session.expired`,
+   `customer.subscription.created`,
+   `customer.subscription.updated` e
+   `customer.subscription.deleted`.
+9. Configure a chave e os dois segredos de webhook nos ambientes apropriados da
+   Vercel. Habilite/configure o Customer Portal da Stripe para permitir que os
+   responsáveis gerenciem cobrança. Cada empresa também conclui o onboarding
+   Stripe Connect antes de receber pagamentos de reservas.
 
 O Checkout apresenta Pix e cartões quando habilitados e elegíveis para a conta
 conectada. A aprovação, liquidação e disponibilidade de métodos dependem da

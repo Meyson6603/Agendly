@@ -1,11 +1,9 @@
 import {
   countActiveCompanies,
   countCompanies,
-  insertCompany,
   listRecentCompanies,
 } from "@/repositories/company.repository";
-import type { CompanyCategoryValue, CompanyFormInput } from "@/lib/schemas/company";
-import { createCompanySlug } from "@/lib/company-slug";
+import type { CompanyCategoryValue } from "@/lib/schemas/company";
 
 export type CompanyDashboardData = {
   total: number;
@@ -13,6 +11,7 @@ export type CompanyDashboardData = {
   inactive: number;
   companies: Array<{
     id: string;
+    slug: string;
     name: string;
     category: CompanyCategoryValue;
     contactEmail: string;
@@ -35,13 +34,4 @@ export async function getCompanyDashboard(): Promise<CompanyDashboardData> {
     inactive: total - active,
     companies,
   };
-}
-
-export function registerCompany(input: CompanyFormInput) {
-  return insertCompany({
-    ...input,
-    slug: createCompanySlug(input.name),
-    name: input.name.trim(),
-    contactEmail: input.contactEmail.trim().toLowerCase(),
-  });
 }

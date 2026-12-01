@@ -5,6 +5,37 @@
   background: var(--surface);
 }
 
+.auth-confirmation-page {
+  grid-template-columns: 1fr;
+}
+
+.auth-confirmation-page .auth-card {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-confirmation-page .auth-card h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.055em;
+}
+
+.confirmation-icon {
+  margin-bottom: 5px;
+  color: var(--brand);
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.confirmation-actions .button {
+  justify-content: center;
+}
+
 .auth-visual {
   position: relative;
   display: flex;
@@ -160,6 +191,17 @@
 
 .auth-providers {
   margin-top: 21px;
+}
+
+.auth-provider-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.auth-login-error {
+  margin-top: 14px;
 }
 
 .auth-provider-button {

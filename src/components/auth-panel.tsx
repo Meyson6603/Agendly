@@ -6,11 +6,18 @@ import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type AuthPanelProps = {
+  businessGoogleLoginError?: boolean;
   mode: "login" | "signup" | "customer-signup";
   returnTo?: string;
+  companyName?: string;
 };
 
-export function AuthPanel({ mode, returnTo }: AuthPanelProps) {
+export function AuthPanel({
+  businessGoogleLoginError = false,
+  mode,
+  returnTo,
+  companyName,
+}: AuthPanelProps) {
   const isBusinessSignup = mode === "signup";
   const isCustomerSignup = mode === "customer-signup";
   const isSignup = isBusinessSignup || isCustomerSignup;
@@ -73,17 +80,37 @@ export function AuthPanel({ mode, returnTo }: AuthPanelProps) {
           </h2>
           <p className="auth-description">
             {isBusinessSignup
-              ? "Crie seu espaço e deixe os agendamentos mais simples."
+              ? "Escolha seu plano e configure seu espaço após a confirmação do pagamento."
               : isCustomerSignup
-                ? "Agende serviços e acompanhe seus horários em um só lugar."
+                ? `Crie sua conta para agendar com ${companyName ?? "este estabelecimento"}.`
                 : "Acesse sua conta para cuidar dos seus agendamentos."}
           </p>
+          {isBusinessSignup && businessGoogleLoginError && (
+            <p aria-live="polite" className="form-message auth-login-error" role="alert">
+              Não encontramos uma conta empresarial ativa para esse Google. Use o e-mail
+              vinculado à assinatura ou conclua o cadastro abaixo.
+            </p>
+          )}
+          {isBusinessSignup && (
+            <div className="auth-providers">
+              <GoogleSignInButton businessOnly label="Entrar com Google" />
+              <p className="auth-provider-note">
+                Para empresas com assinatura ativa, use o e-mail do responsável.
+              </p>
+              <div className="auth-divider">
+                <span>ou cadastre sua empresa</span>
+              </div>
+            </div>
+          )}
           {!isSignup && (
             <div className="auth-providers">
-              <GoogleSignInButton redirectTo={returnTo ?? "/auth/redirect"} />
+              <GoogleSignInButton
+                label="Entrar com Google"
+                redirectTo={returnTo ?? "/auth/redirect"}
+              />
               <p className="auth-provider-note">
-                Ao continuar, você aceita os termos de uso e a política de privacidade. No
-                primeiro acesso, sua conta será criada como cliente.
+                Empresas: use o e-mail vinculado à assinatura. Clientes: use o e-mail da
+                sua conta. O cadastro de cliente começa na página do estabelecimento.
               </p>
               <div className="auth-divider">
                 <span>ou entre com e-mail e senha</span>

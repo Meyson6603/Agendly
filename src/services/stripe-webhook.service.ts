@@ -8,6 +8,11 @@ import {
 } from "@/repositories/appointment.repository";
 import { PaymentConfigurationError } from "@/lib/domain-errors";
 import { getStripeClient } from "@/lib/stripe";
+import {
+  expireBusinessSignupCheckout,
+  processBusinessSubscriptionCheckout,
+  syncBusinessSubscription,
+} from "@/services/business-subscription-webhook.service";
 
 export async function processStripeWebhookEvent(event: Stripe.Event): Promise<void> {
   const stripeAccountId = event.account;
@@ -89,11 +94,57 @@ export async function processStripeWebhookEvent(event: Stripe.Event): Promise<vo
   }
 }
 
+export async function processStripeSubscriptionWebhookEvent(
+  event: Stripe.Event,
+): Promise<void> {
+  if (event.account) {
+    return;
+  }
+
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    await processBusinessSubscriptionCheckout(event.data.object);
+    return;
+  }
+
+  if (
+    event.type === "checkout.session.expired" ||
+    event.type === "checkout.session.async_payment_failed"
+  ) {
+    await expireBusinessSignupCheckout(event.data.object);
+    return;
+  }
+
+  if (
+    event.type === "customer.subscription.created" ||
+    event.type === "customer.subscription.updated" ||
+    event.type === "customer.subscription.deleted"
+  ) {
+    await syncBusinessSubscription(event.data.object);
+  }
+}
+
 export function verifyStripeWebhook(payload: string, signature: string): Stripe.Event {
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!secret) {
     throw new PaymentConfigurationError(
       "Configure STRIPE_WEBHOOK_SECRET para validar webhooks.",
+    );
+  }
+
+  return getStripeClient().webhooks.constructEvent(payload, signature, secret);
+}
+
+export function verifyStripeSubscriptionWebhook(
+  payload: string,
+  signature: string,
+): Stripe.Event {
+  const secret = process.env.STRIPE_SUBSCRIPTION_WEBHOOK_SECRET?.trim();
+  if (!secret) {
+    throw new PaymentConfigurationError(
+      "Configure STRIPE_SUBSCRIPTION_WEBHOOK_SECRET para validar eventos de assinatura.",
     );
   }
 

@@ -5,10 +5,12 @@ import { BusinessAppointments } from "@/components/business/business-appointment
 import { PaymentConnectForm } from "@/components/business/payment-connect-form";
 import { ProfessionalCreateForm } from "@/components/business/professional-create-form";
 import { ServiceCreateForm } from "@/components/business/service-create-form";
+import { SubscriptionManageForm } from "@/components/business/subscription-manage-form";
 import { WorkingHoursForm } from "@/components/business/working-hours-form";
 import { Brand } from "@/components/brand";
 import { toggleProfessionalAction } from "@/app/dashboard/professional-actions";
 import { toggleServiceAction } from "@/app/dashboard/service-actions";
+import { businessPlans, subscriptionStatusLabels } from "@/lib/business-plans";
 import type { BusinessWorkspace } from "@/services/business.service";
 
 type BusinessDashboardProps = {
@@ -18,6 +20,10 @@ type BusinessDashboardProps = {
 };
 
 const money = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+const planPrice = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
@@ -49,7 +55,7 @@ export function BusinessDashboard({
           {company.slug && (
             <Link
               className="button button-outline"
-              href={`/agendar/${company.slug}`}
+              href={`/${company.slug}`}
               rel="noreferrer"
               target="_blank"
             >
@@ -81,6 +87,21 @@ export function BusinessDashboard({
               }
             </strong>
           </article>
+        </section>
+
+        <section className="company-panel business-panel">
+          <div className="company-panel-heading">
+            <div>
+              <h2>Assinatura</h2>
+              <p>
+                Plano {businessPlans[company.businessPlan].name} ·{" "}
+                {businessPlans[company.businessPlan].summary} ·{" "}
+                {planPrice.format(businessPlans[company.businessPlan].priceCents / 100)}
+                /mês · {subscriptionStatusLabels[company.subscriptionStatus]}
+              </p>
+            </div>
+          </div>
+          <SubscriptionManageForm />
         </section>
 
         <section className="company-panel business-panel">

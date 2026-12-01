@@ -10,7 +10,11 @@ const blockingStatuses = ["PENDING_PAYMENT", "CONFIRMED"] as const;
 
 export async function findPublicBookingPage(slug: string) {
   return getPrismaClient().company.findUnique({
-    where: { slug, status: "ACTIVE" },
+    where: {
+      slug,
+      status: "ACTIVE",
+      subscriptionStatus: { in: ["ACTIVE", "TRIALING", "PAST_DUE"] },
+    },
     select: {
       id: true,
       slug: true,
@@ -50,7 +54,11 @@ export async function findSlotsInTransaction(
 ) {
   const [company, service, professional] = await Promise.all([
     transaction.company.findUnique({
-      where: { id: input.companyId, status: "ACTIVE" },
+      where: {
+        id: input.companyId,
+        status: "ACTIVE",
+        subscriptionStatus: { in: ["ACTIVE", "TRIALING", "PAST_DUE"] },
+      },
       select: { timeZone: true },
     }),
     transaction.service.findFirst({

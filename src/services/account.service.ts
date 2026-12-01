@@ -1,16 +1,12 @@
 import {
   createCustomer,
   createOrFindGoogleUser,
-  createBusinessOwner,
+  findBusinessGoogleUser,
   findUserForCredentials,
 } from "@/repositories/user.repository";
+import { canUseBusinessGoogleLogin } from "@/lib/auth/business-google-login";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { createCompanySlug } from "@/lib/company-slug";
-import type {
-  CustomerRegisterInput,
-  LoginInput,
-  RegisterInput,
-} from "@/lib/schemas/auth";
+import type { CustomerRegisterInput, LoginInput } from "@/lib/schemas/auth";
 
 export async function authenticateAccountUser(input: LoginInput) {
   const user = await findUserForCredentials(input.email);
@@ -37,19 +33,6 @@ export async function authenticateAccountUser(input: LoginInput) {
   };
 }
 
-export async function registerBusinessAccount(input: RegisterInput) {
-  const passwordHash = await hashPassword(input.password);
-
-  return createBusinessOwner({
-    slug: createCompanySlug(input.businessName),
-    name: input.name,
-    businessName: input.businessName,
-    email: input.email,
-    category: input.category,
-    passwordHash,
-  });
-}
-
 export async function registerCustomerAccount(input: CustomerRegisterInput) {
   const passwordHash = await hashPassword(input.password);
   return createCustomer({
@@ -68,6 +51,15 @@ export async function getGoogleAccount(
   const user = await createOrFindGoogleUser(email, safeName, isAdmin);
 
   if (user.role === "BUSINESS_OWNER" && user.company?.status !== "ACTIVE") {
+    return null;
+  }
+
+  return user;
+}
+
+export async function getGoogleBusinessAccount(email: string) {
+  const user = await findBusinessGoogleUser(email);
+  if (!canUseBusinessGoogleLogin(user)) {
     return null;
   }
 

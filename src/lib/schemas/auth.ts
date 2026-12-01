@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { companyCategoryValues } from "./company";
+import { businessPlanValues } from "../business-plans";
+import { companyCategoryValues, companySlugSchema } from "./company";
 
 const emailSchema = z
   .string()
@@ -17,10 +18,13 @@ export const loginSchema = z.object({
   password: passwordSchema,
 });
 
-export const registerSchema = loginSchema.extend({
+export const registerSchema = z.object({
+  email: emailSchema,
   name: z.string().trim().min(2, "Informe seu nome.").max(120),
   businessName: z.string().trim().min(2, "Informe o nome do negócio.").max(120),
+  slug: companySlugSchema,
   category: z.enum(companyCategoryValues),
+  plan: z.enum(businessPlanValues),
   terms: z.literal("on", "É necessário aceitar os termos."),
 });
 
@@ -33,7 +37,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CustomerRegisterInput = z.infer<typeof customerRegisterSchema>;
 export type AuthFormField =
-  "name" | "businessName" | "category" | "email" | "password" | "terms";
+  "name" | "businessName" | "slug" | "category" | "plan" | "email" | "password" | "terms";
 
 export type AuthFormState = {
   fieldErrors?: Partial<Record<AuthFormField, string>>;

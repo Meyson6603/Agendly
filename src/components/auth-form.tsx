@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { registerAction } from "@/app/cadastro/actions";
-import { registerCustomerAction } from "@/app/cadastro/cliente/actions";
+import { registerCustomerAction } from "@/app/[slug]/cadastro/actions";
 import { loginAction } from "@/app/login/actions";
 import { AuthField } from "@/components/auth-field";
+import { BusinessPlanField } from "@/components/business-plan-field";
+import { getCompanySlugFromReturnTo } from "@/lib/auth/return-to";
 import { companyCategories } from "@/lib/schemas/company";
 import type { AuthFormState } from "@/lib/schemas/auth";
 
@@ -26,6 +28,15 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
       ? registerCustomerAction
       : loginAction;
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const companySlug = returnTo ? getCompanySlugFromReturnTo(returnTo) : null;
+  const customerSignupHref =
+    companySlug && returnTo
+      ? `/${companySlug}/cadastro?returnTo=${encodeURIComponent(returnTo)}`
+      : null;
+  const loginHref =
+    isCustomerSignup && returnTo
+      ? `/login?returnTo=${encodeURIComponent(returnTo)}`
+      : "/login";
 
   return (
     <form action={formAction} className="auth-form" noValidate>
@@ -50,6 +61,31 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
                 placeholder="Ex.: Ateliê Bela"
                 required
               />
+              <div className="field">
+                <label htmlFor="slug">Endereço público (slug)</label>
+                <input
+                  aria-describedby={
+                    state.fieldErrors?.slug ? "slug-hint slug-error" : "slug-hint"
+                  }
+                  aria-invalid={Boolean(state.fieldErrors?.slug)}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  className={state.fieldErrors?.slug ? "input input-error" : "input"}
+                  id="slug"
+                  maxLength={160}
+                  name="slug"
+                  placeholder="meu-espaco"
+                />
+                <span className="field-hint" id="slug-hint">
+                  Opcional. O link da empresa usará este identificador; vazio gera um
+                  endereço automaticamente.
+                </span>
+                {state.fieldErrors?.slug && (
+                  <span className="field-error" id="slug-error">
+                    {state.fieldErrors.slug}
+                  </span>
+                )}
+              </div>
               <div className="field">
                 <label htmlFor="category">Tipo de negócio</label>
                 <select
@@ -78,6 +114,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
                   </span>
                 )}
               </div>
+              <BusinessPlanField error={state.fieldErrors?.plan} />
             </>
           )}
         </>
@@ -91,17 +128,19 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         required
         type="email"
       />
-      <AuthField
-        autoComplete={isSignup ? "new-password" : "current-password"}
-        error={state.fieldErrors?.password}
-        id="password"
-        label="Senha"
-        minLength={8}
-        maxLength={128}
-        placeholder="Pelo menos 8 caracteres"
-        required
-        type="password"
-      />
+      {(!isSignup || isCustomerSignup) && (
+        <AuthField
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          error={state.fieldErrors?.password}
+          id="password"
+          label="Senha"
+          minLength={8}
+          maxLength={128}
+          placeholder="Pelo menos 8 caracteres"
+          required
+          type="password"
+        />
+      )}
       {isSignup && (
         <div className="terms-field">
           <input
@@ -137,13 +176,15 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         type="submit"
       >
         {isPending
-          ? isSignup
-            ? "Criando conta..."
-            : "Entrando..."
+          ? isBusinessSignup
+            ? "Preparando pagamento..."
+            : isSignup
+              ? "Criando conta..."
+              : "Entrando..."
           : isCustomerSignup
             ? "Criar conta de cliente"
             : isBusinessSignup
-              ? "Criar meu espaço"
+              ? "Continuar para pagamento"
               : "Entrar na minha conta"}
       </button>
       {state.message && (
@@ -152,10 +193,19 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         </p>
       )}
       <p className="auth-switch">
-        {isSignup ? "Já tem uma conta?" : "Ainda não tem uma conta?"}{" "}
-        <Link href={isSignup ? "/login" : "/cadastro/cliente"}>
-          {isSignup ? "Entrar" : "Criar conta de cliente"}
-        </Link>
+        {isSignup ? (
+          <>
+            {isBusinessSignup ? "Já tem uma assinatura?" : "Já tem uma conta?"}{" "}
+            <Link href={loginHref}>{isBusinessSignup ? "Acessar login" : "Entrar"}</Link>
+          </>
+        ) : customerSignupHref ? (
+          <>
+            Ainda não tem uma conta?{" "}
+            <Link href={customerSignupHref}>Criar conta de cliente</Link>
+          </>
+        ) : (
+          "Para criar uma conta de cliente, acesse o link do estabelecimento."
+        )}
       </p>
       {!isSignup && (
         <p className="auth-switch">

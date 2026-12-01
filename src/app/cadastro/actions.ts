@@ -1,12 +1,33 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { signIn } from "@/auth";
+import { BUSINESS_GOOGLE_LOGIN_COOKIE } from "@/lib/auth/business-google-login";
+import {
+  BusinessSignupCheckoutStartingError,
+  BusinessSignupConflictError,
+  BusinessSignupProcessingError,
+  PaymentConfigurationError,
+} from "@/lib/domain-errors";
 import { getAuthFieldErrors } from "@/lib/auth/form-errors";
 import { registerSchema } from "@/lib/schemas/auth";
-import { registerBusinessAccount } from "@/services/account.service";
+import { startBusinessSignupCheckout } from "@/services/business-subscription.service";
 import type { AuthFormState } from "@/lib/schemas/auth";
+
+export async function beginBusinessGoogleSignIn() {
+  const cookieStore = await cookies();
+  cookieStore.set(BUSINESS_GOOGLE_LOGIN_COOKIE, "1", {
+    httpOnly: true,
+    maxAge: 300,
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+
+  await signIn("google", { redirectTo: "/auth/redirect" });
+}
 
 export async function registerAction(
   _previousState: AuthFormState,
@@ -22,32 +43,42 @@ export async function registerAction(
     };
   }
 
+  let destination: string;
   try {
-    await registerBusinessAccount(result.data);
+    destination = await startBusinessSignupCheckout(result.data);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return {
-        fieldErrors: { email: "Este e-mail já possui uma conta. Faça login." },
-      };
+    if (error instanceof BusinessSignupConflictError) {
+      return { fieldErrors: { [error.field]: error.message } };
     }
-    throw error;
+    if (error instanceof BusinessSignupCheckoutStartingError) {
+      return { message: error.message };
+    }
+    if (error instanceof BusinessSignupProcessingError) {
+      destination = `/cadastro/confirmacao?session_id=${encodeURIComponent(error.sessionId)}`;
+    } else if (error instanceof PaymentConfigurationError) {
+      return { message: error.message };
+    } else if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const target = error.meta?.target;
+      const field =
+        (Array.isArray(target) && target.some((value) => value === "slug")) ||
+        (typeof target === "string" && target.includes("slug"))
+          ? "slug"
+          : "email";
+      return {
+        fieldErrors: {
+          [field]:
+            field === "slug"
+              ? "Este endereço já está sendo usado. Escolha outro."
+              : "Este e-mail já possui uma conta. Faça login.",
+        },
+      };
+    } else {
+      throw error;
+    }
   }
 
-  try {
-    await signIn("credentials", {
-      email: result.data.email,
-      password: result.data.password,
-      redirectTo: "/auth/redirect",
-    });
-  } catch (error) {
-    if (error instanceof AuthError && error.type === "CredentialsSignin") {
-      return {
-        message:
-          "Sua conta foi criada, mas não foi possível iniciar a sessão. Entre com seus dados.",
-      };
-    }
-    throw error;
-  }
-
-  return {};
+  redirect(destination);
 }

@@ -38,16 +38,33 @@ describe("auth schemas", () => {
     const result = registerSchema.safeParse({
       name: "Ana Souza",
       businessName: "Ateliê Bela",
+      slug: "atelie-bela",
       category: "NAIL_STUDIO",
+      plan: "TEAM",
       email: "ANA@example.com",
-      password: "securepass",
       terms: "on",
     });
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.email).toBe("ana@example.com");
+      expect(result.data.slug).toBe("atelie-bela");
+      expect(result.data.plan).toBe("TEAM");
+      expect("password" in result.data).toBe(false);
     }
+  });
+
+  it("requires a subscription plan before business registration", () => {
+    const result = registerSchema.safeParse({
+      name: "Ana Souza",
+      businessName: "Ateliê Bela",
+      slug: "",
+      category: "NAIL_STUDIO",
+      email: "ana@example.com",
+      terms: "on",
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it("requires terms for customer account creation", () => {
