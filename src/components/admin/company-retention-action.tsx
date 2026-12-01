@@ -18,7 +18,7 @@ export function CompanyRetentionAction({
   function handleClick() {
     const confirmation = isRetry
       ? "Tentar cancelar a assinatura Stripe novamente? A empresa continuará inativa."
-      : "Inativar esta empresa agora? O acesso será encerrado e os dados serão anonimizados após seis meses. Agendamentos e valores serão preservados.";
+      : "Excluir esta empresa? O acesso será encerrado e a assinatura Stripe será cancelada agora. Os dados pessoais serão anonimizados após seis meses; agendamentos e valores serão preservados.";
     if (!window.confirm(confirmation)) {
       return;
     }
@@ -37,7 +37,7 @@ export function CompanyRetentionAction({
         onClick={handleClick}
         type="button"
       >
-        {isPending ? "Processando..." : isRetry ? "Tentar cancelar" : "Inativar"}
+        {isPending ? "Processando..." : isRetry ? "Tentar cancelar" : "Excluir"}
       </button>
       {message ? (
         <span aria-live="polite" className="company-retention-message">
