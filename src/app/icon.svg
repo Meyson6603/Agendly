@@ -1,14 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <rect width="48" height="48" rx="14" fill="#e11d48" />
-  <text
-    x="9"
-    y="34"
-    fill="#fff"
-    font-family="Arial, Helvetica, sans-serif"
-    font-size="31"
-    font-weight="700"
-    letter-spacing="-3"
-  >
-    a.
-  </text>
+  <rect
+    x="11"
+    y="12"
+    width="26"
+    height="25"
+    rx="4"
+    fill="none"
+    stroke="#fff"
+    stroke-width="3"
+  />
+  <path
+    d="M17 9v6m14-6v6M12 20h24"
+    fill="none"
+    stroke="#fff"
+    stroke-linecap="round"
+    stroke-width="3"
+  />
+  <circle cx="18" cy="27" r="1.5" fill="#fff" />
+  <circle cx="24" cy="27" r="1.5" fill="#fff" />
+  <circle cx="30" cy="27" r="1.5" fill="#fff" />
+  <circle cx="18" cy="33" r="1.5" fill="#fff" />
+  <circle cx="24" cy="33" r="1.5" fill="#fff" />
 </svg>

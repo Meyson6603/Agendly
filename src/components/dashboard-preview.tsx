@@ -25,7 +25,9 @@ export function DashboardPreview() {
     <div aria-label="Prévia do painel de agendamentos" className="dashboard-preview">
       <div className="preview-sidebar">
         <div className="preview-brand">
-          <span className="preview-brand-mark">a.</span>
+          <span className="preview-brand-mark">
+            <CalendarDays aria-hidden="true" size={15} strokeWidth={2.2} />
+          </span>
           <span>agendly</span>
         </div>
         <div className="preview-workspace">
