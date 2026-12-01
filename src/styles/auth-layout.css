@@ -200,6 +200,10 @@
   line-height: 1.55;
 }
 
+.auth-login-error {
+  margin-top: 14px;
+}
+
 .auth-provider-button {
   display: flex;
   width: 100%;

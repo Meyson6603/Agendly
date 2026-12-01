@@ -35,6 +35,20 @@ export function createOrFindGoogleUser(email: string, name: string, isAdmin: boo
   });
 }
 
+export function findBusinessGoogleUser(email: string) {
+  return getPrismaClient().user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      companyId: true,
+      company: { select: { status: true } },
+    },
+  });
+}
+
 export function createCustomer(data: {
   name: string;
   email: string;

@@ -1,21 +1,24 @@
 "use client";
 
 import { signIn } from "next-auth/react";
+import { beginBusinessGoogleSignIn } from "@/app/cadastro/actions";
 
 type GoogleSignInButtonProps = {
+  businessOnly?: boolean;
   label?: string;
   redirectTo?: string;
 };
 
 export function GoogleSignInButton({
+  businessOnly = false,
   label = "Continuar com Google",
   redirectTo = "/",
 }: GoogleSignInButtonProps) {
-  return (
+  const button = (
     <button
       className="auth-provider-button"
-      onClick={() => void signIn("google", { redirectTo })}
-      type="button"
+      onClick={businessOnly ? undefined : () => void signIn("google", { redirectTo })}
+      type={businessOnly ? "submit" : "button"}
     >
       <svg aria-hidden="true" className="google-mark" viewBox="0 0 48 48">
         <path
@@ -38,4 +41,6 @@ export function GoogleSignInButton({
       {label}
     </button>
   );
+
+  return businessOnly ? <form action={beginBusinessGoogleSignIn}>{button}</form> : button;
 }

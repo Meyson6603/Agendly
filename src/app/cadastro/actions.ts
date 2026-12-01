@@ -1,7 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { signIn } from "@/auth";
+import { BUSINESS_GOOGLE_LOGIN_COOKIE } from "@/lib/auth/business-google-login";
 import {
   BusinessSignupCheckoutStartingError,
   BusinessSignupConflictError,
@@ -12,6 +15,19 @@ import { getAuthFieldErrors } from "@/lib/auth/form-errors";
 import { registerSchema } from "@/lib/schemas/auth";
 import { startBusinessSignupCheckout } from "@/services/business-subscription.service";
 import type { AuthFormState } from "@/lib/schemas/auth";
+
+export async function beginBusinessGoogleSignIn() {
+  const cookieStore = await cookies();
+  cookieStore.set(BUSINESS_GOOGLE_LOGIN_COOKIE, "1", {
+    httpOnly: true,
+    maxAge: 300,
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+
+  await signIn("google", { redirectTo: "/auth/redirect" });
+}
 
 export async function registerAction(
   _previousState: AuthFormState,

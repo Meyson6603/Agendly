@@ -196,9 +196,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         {isSignup ? (
           <>
             {isBusinessSignup ? "Já tem uma assinatura?" : "Já tem uma conta?"}{" "}
-            <Link href={loginHref}>
-              {isBusinessSignup ? "Entrar com Google" : "Entrar"}
-            </Link>
+            <Link href={loginHref}>{isBusinessSignup ? "Acessar login" : "Entrar"}</Link>
           </>
         ) : customerSignupHref ? (
           <>

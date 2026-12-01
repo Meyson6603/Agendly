@@ -1,8 +1,14 @@
 import NextAuth from "next-auth";
+import { cookies } from "next/headers";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { BUSINESS_GOOGLE_LOGIN_COOKIE } from "@/lib/auth/business-google-login";
 import { loginSchema } from "@/lib/schemas/auth";
-import { authenticateAccountUser, getGoogleAccount } from "@/services/account.service";
+import {
+  authenticateAccountUser,
+  getGoogleAccount,
+  getGoogleBusinessAccount,
+} from "@/services/account.service";
 import type { UserRole } from "@/generated/prisma/client";
 
 function isUserRole(value: unknown): value is UserRole {
@@ -39,14 +45,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return false;
       }
 
+      const cookieStore = await cookies();
+      const businessLogin = cookieStore.get(BUSINESS_GOOGLE_LOGIN_COOKIE)?.value === "1";
+      if (businessLogin) {
+        cookieStore.delete(BUSINESS_GOOGLE_LOGIN_COOKIE);
+      }
+
       const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-      const databaseUser = await getGoogleAccount(
-        email,
-        user.name,
-        Boolean(adminEmail && email === adminEmail),
-      );
+      const databaseUser = businessLogin
+        ? await getGoogleBusinessAccount(email)
+        : await getGoogleAccount(
+            email,
+            user.name,
+            Boolean(adminEmail && email === adminEmail),
+          );
       if (!databaseUser) {
-        return false;
+        return businessLogin ? "/cadastro?error=business-google-login" : false;
       }
 
       user.id = databaseUser.id;

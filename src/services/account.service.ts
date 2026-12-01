@@ -1,8 +1,10 @@
 import {
   createCustomer,
   createOrFindGoogleUser,
+  findBusinessGoogleUser,
   findUserForCredentials,
 } from "@/repositories/user.repository";
+import { canUseBusinessGoogleLogin } from "@/lib/auth/business-google-login";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import type { CustomerRegisterInput, LoginInput } from "@/lib/schemas/auth";
 
@@ -49,6 +51,15 @@ export async function getGoogleAccount(
   const user = await createOrFindGoogleUser(email, safeName, isAdmin);
 
   if (user.role === "BUSINESS_OWNER" && user.company?.status !== "ACTIVE") {
+    return null;
+  }
+
+  return user;
+}
+
+export async function getGoogleBusinessAccount(email: string) {
+  const user = await findBusinessGoogleUser(email);
+  if (!canUseBusinessGoogleLogin(user)) {
     return null;
   }
 
