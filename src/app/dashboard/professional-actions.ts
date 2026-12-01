@@ -10,6 +10,10 @@ import {
 } from "@/services/business.service";
 import { requireBusinessAccount } from "@/services/admin-auth.service";
 import { workingHoursSchema } from "@/lib/schemas/scheduling";
+import {
+  BusinessPlanLimitError,
+  BusinessSubscriptionInactiveError,
+} from "@/lib/domain-errors";
 
 export async function addProfessionalAction(
   _previousState: SchedulingFormState,
@@ -21,7 +25,17 @@ export async function addProfessionalAction(
     return { message: "Informe um nome válido para o profissional." };
   }
 
-  await addBusinessProfessional(account.companyId, result.data);
+  try {
+    await addBusinessProfessional(account.companyId, result.data);
+  } catch (error) {
+    if (
+      error instanceof BusinessPlanLimitError ||
+      error instanceof BusinessSubscriptionInactiveError
+    ) {
+      return { message: error.message };
+    }
+    throw error;
+  }
   revalidatePath("/dashboard");
   return { message: "Profissional cadastrado." };
 }

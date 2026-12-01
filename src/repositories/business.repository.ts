@@ -9,6 +9,8 @@ export function findBusinessWorkspace(companyId: string) {
       name: true,
       status: true,
       timeZone: true,
+      businessPlan: true,
+      subscriptionStatus: true,
       stripeAccountId: true,
       services: {
         orderBy: { name: "asc" },
@@ -87,8 +89,26 @@ export function setServiceActive(
   });
 }
 
-export function createBusinessProfessional(data: { companyId: string; name: string }) {
-  return getPrismaClient().professional.create({ data });
+export function createBusinessProfessional(data: {
+  companyId: string;
+  name: string;
+  maxProfessionals: number;
+}) {
+  return getPrismaClient().$transaction(
+    async (transaction) => {
+      const activeCount = await transaction.professional.count({
+        where: { companyId: data.companyId, isActive: true },
+      });
+      if (activeCount >= data.maxProfessionals) {
+        return null;
+      }
+
+      return transaction.professional.create({
+        data: { companyId: data.companyId, name: data.name },
+      });
+    },
+    { isolationLevel: "Serializable" },
+  );
 }
 
 export function setProfessionalActive(

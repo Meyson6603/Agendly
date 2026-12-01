@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasValidCompanySlugFormat, isValidCompanySlug } from "../company-slug-format";
 
 export const companyCategoryValues = [
   "BARBERSHOP",
@@ -34,8 +35,24 @@ export const companyStatuses = {
   INACTIVE: "Inativa",
 } as const;
 
+export const companySlugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(160, "O endereço deve ter no máximo 160 caracteres.")
+  .refine(
+    (slug) => !slug || hasValidCompanySlugFormat(slug),
+    "Use apenas letras, números e hífens.",
+  )
+  .refine(
+    (slug) => !slug || isValidCompanySlug(slug),
+    "Este endereço é reservado para uma página do sistema.",
+  )
+  .transform((slug) => slug || null);
+
 export const companyFormSchema = z.object({
   name: z.string().trim().min(2, "Informe ao menos 2 caracteres.").max(120),
+  slug: companySlugSchema,
   category: z.enum(companyCategoryValues),
   contactEmail: z
     .string()
@@ -52,6 +69,8 @@ export const companyFormSchema = z.object({
 
 export type CompanyFormInput = z.infer<typeof companyFormSchema>;
 export type CompanyFormState = {
-  fieldErrors?: Partial<Record<"name" | "category" | "contactEmail" | "phone", string>>;
+  fieldErrors?: Partial<
+    Record<"name" | "slug" | "category" | "contactEmail" | "phone", string>
+  >;
   message?: string;
 };

@@ -3,10 +3,14 @@
 import { signIn } from "next-auth/react";
 
 type GoogleSignInButtonProps = {
+  label?: string;
   redirectTo?: string;
 };
 
-export function GoogleSignInButton({ redirectTo = "/" }: GoogleSignInButtonProps) {
+export function GoogleSignInButton({
+  label = "Continuar com Google",
+  redirectTo = "/",
+}: GoogleSignInButtonProps) {
   return (
     <button
       className="auth-provider-button"
@@ -31,7 +35,7 @@ export function GoogleSignInButton({ redirectTo = "/" }: GoogleSignInButtonProps
           fill="#EA4335"
         />
       </svg>
-      Continuar com Google
+      {label}
     </button>
   );
 }

@@ -1,16 +1,10 @@
 import {
   createCustomer,
   createOrFindGoogleUser,
-  createBusinessOwner,
   findUserForCredentials,
 } from "@/repositories/user.repository";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { createCompanySlug } from "@/lib/company-slug";
-import type {
-  CustomerRegisterInput,
-  LoginInput,
-  RegisterInput,
-} from "@/lib/schemas/auth";
+import type { CustomerRegisterInput, LoginInput } from "@/lib/schemas/auth";
 
 export async function authenticateAccountUser(input: LoginInput) {
   const user = await findUserForCredentials(input.email);
@@ -35,19 +29,6 @@ export async function authenticateAccountUser(input: LoginInput) {
     companyId: user.companyId ?? undefined,
     role: user.role,
   };
-}
-
-export async function registerBusinessAccount(input: RegisterInput) {
-  const passwordHash = await hashPassword(input.password);
-
-  return createBusinessOwner({
-    slug: createCompanySlug(input.businessName),
-    name: input.name,
-    businessName: input.businessName,
-    email: input.email,
-    category: input.category,
-    passwordHash,
-  });
 }
 
 export async function registerCustomerAccount(input: CustomerRegisterInput) {

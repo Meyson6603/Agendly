@@ -1,5 +1,4 @@
 import { getPrismaClient } from "@/lib/prisma";
-import type { CompanyFormInput } from "@/lib/schemas/company";
 
 export function countCompanies() {
   return getPrismaClient().company.count();
@@ -15,6 +14,7 @@ export function listRecentCompanies() {
     take: 20,
     select: {
       id: true,
+      slug: true,
       name: true,
       category: true,
       contactEmail: true,
@@ -23,8 +23,4 @@ export function listRecentCompanies() {
       createdAt: true,
     },
   });
-}
-
-export function insertCompany(data: CompanyFormInput & { slug: string }) {
-  return getPrismaClient().company.create({ data });
 }

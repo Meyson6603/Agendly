@@ -84,6 +84,12 @@
   font-weight: 400;
 }
 
+.company-form .field-hint {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .company-form-actions {
   justify-content: flex-end;
   margin-top: 24px;

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CreditCard } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { CompanyCreateForm } from "@/components/admin/company-create-form";
 import { DatabaseSetupNotice } from "@/components/admin/database-setup-notice";
 import { requireAdmin } from "@/services/admin-auth.service";
 
@@ -26,10 +25,26 @@ async function NewCompanyContent() {
           <ArrowLeft size={16} /> Voltar ao painel
         </Link>
         <span className="eyebrow">Cadastro de empresa</span>
-        <h1>Adicione um novo negócio</h1>
-        <p>As informações poderão ser atualizadas posteriormente.</p>
+        <h1>Empresas via assinatura</h1>
+        <p>O espaço da empresa é provisionado após a confirmação do pagamento.</p>
       </div>
-      <CompanyCreateForm />
+      <section className="company-panel">
+        <div className="company-panel-heading">
+          <span className="admin-stat-icon">
+            <CreditCard size={20} />
+          </span>
+          <div>
+            <h2>Inicie uma assinatura</h2>
+            <p>
+              Cada empresa escolhe um plano e configura seu acesso com a conta Google
+              vinculada ao e-mail usado no checkout.
+            </p>
+          </div>
+        </div>
+        <Link className="button button-primary" href="/cadastro">
+          Ir para o cadastro de empresa
+        </Link>
+      </section>
     </AdminShell>
   );
 }

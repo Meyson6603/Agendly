@@ -94,10 +94,7 @@ export function CustomerDashboard({
                     </Link>
                   )}
                   {appointment.company.slug && (
-                    <Link
-                      className="text-action"
-                      href={`/agendar/${appointment.company.slug}`}
-                    >
+                    <Link className="text-action" href={`/${appointment.company.slug}`}>
                       Agendar novamente
                     </Link>
                   )}

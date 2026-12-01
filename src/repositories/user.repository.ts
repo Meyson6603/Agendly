@@ -1,11 +1,4 @@
 import { getPrismaClient } from "@/lib/prisma";
-import type { RegisterInput } from "@/lib/schemas/auth";
-
-type NewBusinessOwner = Omit<RegisterInput, "password" | "terms"> & {
-  slug: string;
-  passwordHash: string;
-};
-
 export function findUserForCredentials(email: string) {
   return getPrismaClient().user.findUnique({
     where: { email },
@@ -38,29 +31,6 @@ export function createOrFindGoogleUser(email: string, name: string, isAdmin: boo
       role: true,
       companyId: true,
       company: { select: { status: true } },
-    },
-  });
-}
-
-export function createBusinessOwner(data: NewBusinessOwner) {
-  return getPrismaClient().company.create({
-    data: {
-      slug: data.slug,
-      name: data.businessName,
-      category: data.category,
-      contactEmail: data.email,
-      users: {
-        create: {
-          name: data.name,
-          email: data.email,
-          passwordHash: data.passwordHash,
-          termsAcceptedAt: new Date(),
-        },
-      },
-    },
-    select: {
-      id: true,
-      users: { select: { id: true } },
     },
   });
 }

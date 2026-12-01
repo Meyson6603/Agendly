@@ -20,6 +20,29 @@ enum CompanyStatus {
   INACTIVE
 }
 
+enum BusinessPlan {
+  SOLO
+  TEAM
+  STUDIO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  UNPAID
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  PAUSED
+  TRIALING
+}
+
+enum BusinessSignupStatus {
+  PENDING
+  PROVISIONED
+  CANCELED
+}
+
 enum UserRole {
   ADMIN
   BUSINESS_OWNER
@@ -42,37 +65,64 @@ enum PaymentStatus {
 }
 
 model Company {
-  id              String          @id @default(cuid())
-  slug            String          @unique @db.VarChar(160)
-  name            String          @db.VarChar(120)
-  category        CompanyCategory
-  contactEmail    String          @db.VarChar(254)
-  phone           String?         @db.VarChar(30)
-  timeZone        String          @default("America/Sao_Paulo") @db.VarChar(64)
-  stripeAccountId String?         @unique @db.VarChar(255)
-  status          CompanyStatus   @default(ACTIVE)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  users           User[]
-  services        Service[]
-  professionals   Professional[]
-  workingHours    WorkingHours[]
-  appointments    Appointment[]
+  id                   String             @id @default(cuid())
+  slug                 String             @unique @db.VarChar(160)
+  name                 String             @db.VarChar(120)
+  category             CompanyCategory
+  contactEmail         String             @db.VarChar(254)
+  phone                String?            @db.VarChar(30)
+  timeZone             String             @default("America/Sao_Paulo") @db.VarChar(64)
+  stripeAccountId      String?            @unique @db.VarChar(255)
+  stripeCustomerId     String?            @unique @db.VarChar(255)
+  stripeSubscriptionId String?            @unique @db.VarChar(255)
+  businessPlan         BusinessPlan       @default(SOLO)
+  subscriptionStatus   SubscriptionStatus @default(ACTIVE)
+  status               CompanyStatus      @default(ACTIVE)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  users                User[]
+  services             Service[]
+  professionals        Professional[]
+  workingHours         WorkingHours[]
+  appointments         Appointment[]
+  businessSignup       BusinessSignup?
+
+  @@index([status, createdAt])
+}
+
+model BusinessSignup {
+  id                      String               @id @default(cuid())
+  ownerUserId             String               @unique
+  ownerUser               User                 @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  companyId               String?              @unique
+  company                 Company?             @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyName             String               @db.VarChar(120)
+  slug                    String               @unique @db.VarChar(160)
+  category                CompanyCategory
+  plan                    BusinessPlan
+  status                  BusinessSignupStatus @default(PENDING)
+  stripeCheckoutSessionId String?              @unique @db.VarChar(255)
+  stripeSubscriptionId    String?              @unique @db.VarChar(255)
+  stripeCustomerId        String?              @unique @db.VarChar(255)
+  checkoutAttemptId       String?              @unique @db.VarChar(36)
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
 
   @@index([status, createdAt])
 }
 
 model User {
-  id              String        @id @default(cuid())
-  name            String        @db.VarChar(120)
-  email           String        @unique @db.VarChar(254)
-  passwordHash    String?       @db.VarChar(255)
+  id              String          @id @default(cuid())
+  name            String          @db.VarChar(120)
+  email           String          @unique @db.VarChar(254)
+  passwordHash    String?         @db.VarChar(255)
   termsAcceptedAt DateTime?
-  role            UserRole      @default(BUSINESS_OWNER)
+  role            UserRole        @default(BUSINESS_OWNER)
   companyId       String?
-  company         Company?      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt       DateTime      @default(now())
-  appointments    Appointment[] @relation("CustomerAppointments")
+  company         Company?        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  businessSignup  BusinessSignup?
+  createdAt       DateTime        @default(now())
+  appointments    Appointment[]   @relation("CustomerAppointments")
 
   @@index([companyId])
   @@index([role, createdAt])

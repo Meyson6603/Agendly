@@ -93,6 +93,7 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
               <thead>
                 <tr>
                   <th>Empresa</th>
+                  <th>Página pública</th>
                   <th>Categoria</th>
                   <th>Status</th>
                   <th>Cadastro</th>
@@ -104,6 +105,20 @@ export function AdminDashboard({ data }: AdminDashboardProps) {
                     <td>
                       <strong>{company.name}</strong>
                       <span>{company.contactEmail}</span>
+                    </td>
+                    <td>
+                      {company.status === "ACTIVE" ? (
+                        <Link
+                          className="text-action"
+                          href={`/${company.slug}`}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          /{company.slug} <ArrowUpRight size={14} />
+                        </Link>
+                      ) : (
+                        <span className="company-date">Indisponível</span>
+                      )}
                     </td>
                     <td>{companyCategoryLabels[company.category]}</td>
                     <td>
