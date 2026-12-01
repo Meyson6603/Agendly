@@ -86,7 +86,8 @@ front-end ou em mensagens:
 - `ADMIN_EMAIL`: único e-mail autorizado ao painel `/admin`.
 - `DATABASE_URL`: conexão pooled do Neon usada pela aplicação.
 - `DIRECT_URL`: conexão direta usada pelo Prisma Migrate.
-- `APP_URL`: URL pública do app (obrigatória em produção e HTTPS).
+- `APP_URL`: URL pública do app, base dos metadados de compartilhamento
+  (obrigatória em produção e HTTPS).
 - `STRIPE_SECRET_KEY`: chave secreta Stripe do ambiente.
 - `STRIPE_WEBHOOK_SECRET`: segredo do endpoint Connect que recebe eventos
   enviados por contas conectadas.
@@ -217,6 +218,8 @@ garantido apenas pelo build local.
 - `src/repositories`: persistência Prisma.
 - `src/lib/schemas`: validação de dados com Zod.
 - `prisma/`: esquema e migrations.
+- `public/logo.png`: logo quadrada do calendário para uso externo.
+- `src/app/opengraph-image.png`: imagem automática para compartilhamento do site.
 - `skills/`: manuais de engenharia do projeto.
 - `AGENTS.md`: arquitetura e verificações obrigatórias.
 
