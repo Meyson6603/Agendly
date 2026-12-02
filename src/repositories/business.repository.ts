@@ -12,6 +12,7 @@ export function findBusinessWorkspace(companyId: string) {
       businessPlan: true,
       subscriptionStatus: true,
       stripeAccountId: true,
+      mercadoPagoUserId: true,
       services: {
         orderBy: { name: "asc" },
         select: {
@@ -187,7 +188,9 @@ export function findBusinessAppointment(companyId: string, appointmentId: string
       id: true,
       status: true,
       paymentStatus: true,
+      paymentProvider: true,
       stripePaymentIntentId: true,
+      mercadoPagoPaymentId: true,
       stripeCheckoutSessionId: true,
       company: { select: { stripeAccountId: true } },
     },
@@ -235,7 +238,9 @@ export function findBusinessRefund(companyId: string, appointmentId: string) {
     },
     select: {
       id: true,
+      paymentProvider: true,
       stripePaymentIntentId: true,
+      mercadoPagoPaymentId: true,
       company: { select: { stripeAccountId: true } },
     },
   });

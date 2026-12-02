@@ -29,7 +29,9 @@ export function findCustomerPendingCheckout(customerId: string, appointmentId: s
       paymentStatus: "PENDING",
     },
     select: {
+      paymentProvider: true,
       stripeCheckoutSessionId: true,
+      mercadoPagoCheckoutUrl: true,
       company: { select: { stripeAccountId: true } },
     },
   });

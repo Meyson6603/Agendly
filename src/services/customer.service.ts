@@ -10,6 +10,10 @@ export function getCustomerAppointments(customerId: string) {
 
 export async function getCustomerCheckoutUrl(customerId: string, appointmentId: string) {
   const appointment = await findCustomerPendingCheckout(customerId, appointmentId);
+  if (appointment?.paymentProvider === "MERCADO_PAGO") {
+    return appointment.mercadoPagoCheckoutUrl;
+  }
+
   const sessionId = appointment?.stripeCheckoutSessionId;
   const stripeAccountId = appointment?.company.stripeAccountId;
   if (!sessionId || !stripeAccountId) {

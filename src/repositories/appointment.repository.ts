@@ -22,7 +22,7 @@ export async function findPublicBookingPage(slug: string) {
       category: true,
       phone: true,
       timeZone: true,
-      stripeAccountId: true,
+      mercadoPagoUserId: true,
       services: {
         where: { isActive: true },
         orderBy: { name: "asc" },
@@ -139,6 +139,7 @@ export function createAppointmentHold(
     startsAt: Date;
     endsAt: Date;
     priceCents: number;
+    paymentProvider: "STRIPE" | "MERCADO_PAGO";
   },
 ) {
   return transaction.appointment.create({ data });
@@ -158,8 +159,15 @@ export function findAppointmentForPayment(appointmentId: string) {
       priceCents: true,
       status: true,
       paymentStatus: true,
+      paymentProvider: true,
       company: {
-        select: { slug: true, name: true, stripeAccountId: true, timeZone: true },
+        select: {
+          slug: true,
+          name: true,
+          stripeAccountId: true,
+          mercadoPagoUserId: true,
+          timeZone: true,
+        },
       },
       service: { select: { name: true } },
       professional: { select: { name: true } },
@@ -187,6 +195,7 @@ export function confirmAppointmentPayment(data: {
     where: {
       id: data.appointmentId,
       companyId: data.companyId,
+      paymentProvider: "STRIPE",
       status: "PENDING_PAYMENT",
       paymentStatus: "PENDING",
     },
@@ -203,6 +212,7 @@ export function failAppointmentPayment(appointmentId: string, companyId: string)
     where: {
       id: appointmentId,
       companyId,
+      paymentProvider: "STRIPE",
       status: "PENDING_PAYMENT",
       paymentStatus: "PENDING",
     },

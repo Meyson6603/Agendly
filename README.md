@@ -15,16 +15,17 @@ espaços de estética e outros negócios que atendem com hora marcada.
   `America/Sao_Paulo`.
 - Reserva protegida contra conflitos e confirmação somente após pagamento
   aprovado.
-- Stripe Connect com Checkout para Pix e cartões. Cada negócio recebe na própria
-  conta conectada; cancelamentos pelo negócio solicitam estorno integral.
+- Mercado Pago OAuth com Checkout Pro para Pix e cartões. Cada negócio autoriza
+  sua própria conta para receber diretamente; cancelamentos solicitam estorno
+  integral.
 - Painel do cliente para consultar agendamentos e retomar pagamentos pendentes.
 - Painel administrativo restrito ao endereço `ADMIN_EMAIL`.
 - Tema claro/escuro e telas responsivas.
 
 Verificação de e-mail e recuperação de senha ainda não fazem parte desta versão.
-Pagamentos e assinaturas reais exigem uma conta Stripe aprovada, configuração do
-Connect, dois endpoints de webhook e segredos válidos em cada ambiente. O
-cadastro empresarial fica bloqueado até a configuração do webhook de assinaturas.
+Pagamentos dos agendamentos exigem uma aplicação Mercado Pago configurada, OAuth,
+webhook e credenciais válidas em cada ambiente. As assinaturas do Agendly continuam
+sendo cobradas pela Stripe.
 
 ## Requisitos
 
@@ -32,7 +33,8 @@ cadastro empresarial fica bloqueado até a configuração do webhook de assinatu
 - npm
 - PostgreSQL (Neon recomendado para Vercel)
 - Credenciais OAuth do Google
-- Conta Stripe com Connect habilitado para Brasil
+- Aplicação Mercado Pago para OAuth e Checkout Pro
+- Conta Stripe para as assinaturas do Agendly
 
 ## Executar localmente
 
@@ -61,7 +63,10 @@ Preencha as variáveis de ambiente em `.env.local` e abra
 | `/admin`                       | Painel administrativo de empresas                            |
 | `/admin/empresas/nova`         | Instruções para iniciar uma assinatura empresarial           |
 | `/api/cron/company-retention`  | Rotina protegida de anonimização de empresas expiradas       |
-| `/api/webhooks/stripe`         | Webhook Connect de pagamentos e estornos                     |
+| `/api/mercado-pago/connect`    | Início da conexão OAuth da empresa com o Mercado Pago        |
+| `/api/mercado-pago/oauth/callback` | Retorno OAuth do Mercado Pago                           |
+| `/api/webhooks/mercado-pago`   | Webhook assinado de pagamentos e estornos                    |
+| `/api/webhooks/stripe`         | Webhook legado de pagamentos Stripe anteriores               |
 | `/api/webhooks/stripe-billing` | Webhook da plataforma para assinaturas empresariais          |
 
 O cadastro de clientes finais deve ser iniciado na página da empresa, em
@@ -90,9 +95,19 @@ front-end ou em mensagens:
   (obrigatória em produção e HTTPS).
 - `STRIPE_SECRET_KEY`: chave secreta Stripe do ambiente.
 - `STRIPE_WEBHOOK_SECRET`: segredo do endpoint Connect que recebe eventos
-  enviados por contas conectadas.
+  de pagamentos Stripe anteriores.
 - `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`: segredo do endpoint de eventos de
   assinatura da plataforma Stripe.
+- `MERCADO_PAGO_CLIENT_ID` e `MERCADO_PAGO_CLIENT_SECRET`: credenciais privadas
+  da aplicação OAuth criada no painel de desenvolvedores Mercado Pago.
+- `MERCADO_PAGO_WEBHOOK_SECRET`: assinatura secreta gerada na configuração de
+  Webhooks da aplicação Mercado Pago.
+- `MERCADO_PAGO_TOKEN_ENCRYPTION_KEY`: chave Base64 de 32 bytes usada para
+  criptografar tokens OAuth dos vendedores no banco. Gere uma vez com
+  `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`
+  e mantenha o mesmo valor em todos os ambientes que compartilham o banco.
+- `MERCADO_PAGO_SANDBOX`: defina `true` apenas para usar o checkout sandbox;
+  em produção com credenciais reais, use `false`.
 - `CRON_SECRET`: segredo aleatório (mínimo 16 caracteres) usado para autenticar
   a rotina de retenção agendada na Vercel.
 
@@ -124,37 +139,31 @@ O runtime usa Prisma com o adaptador Neon; o acesso ao banco fica em
 `src/repositories`, regras de negócio em `src/services` e validação de entrada
 em `src/lib/schemas`.
 
-### Stripe Connect (Pix e cartões)
+### Mercado Pago para pagamentos dos agendamentos
 
-1. Crie uma conta Stripe e habilite o Connect para o Brasil.
-2. Configure `STRIPE_SECRET_KEY` e `APP_URL` no ambiente local.
-3. Para testar localmente, instale a Stripe CLI e encaminhe eventos Connect:
+1. Crie uma aplicação no painel Mercado Pago e habilite OAuth/Checkout Pro.
+2. Cadastre como URL de redirecionamento o endereço fixo
+   `https://seu-dominio/api/mercado-pago/oauth/callback`.
+3. Configure o webhook de pagamentos para
+   `https://seu-dominio/api/webhooks/mercado-pago` e copie o segredo de assinatura.
+4. Configure as variáveis `MERCADO_PAGO_CLIENT_ID`,
+   `MERCADO_PAGO_CLIENT_SECRET`, `MERCADO_PAGO_WEBHOOK_SECRET`,
+   `MERCADO_PAGO_TOKEN_ENCRYPTION_KEY`, `MERCADO_PAGO_SANDBOX` e `APP_URL` na
+   Vercel. Não use prefixo `NEXT_PUBLIC_` nessas variáveis.
+5. Em modo sandbox, use credenciais e usuários de teste do Mercado Pago e defina
+   `MERCADO_PAGO_SANDBOX=true`. Para pagamentos reais, use as credenciais de
+   produção e `false`.
+6. Cada empresa conecta sua conta na seção **Recebimentos** do painel do Agendly.
+   O recebimento pode depender da verificação e das regras da própria conta Mercado
+   Pago.
+7. Aplique a migration do banco antes de publicar o novo fluxo:
+   `npm run db:migrate:deploy`.
 
-   ```powershell
-   stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe `
-     --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded,refund.failed"
-   ```
+### Stripe para assinaturas do Agendly
 
-4. Copie o segredo gerado pelo primeiro listener para `STRIPE_WEBHOOK_SECRET`.
-5. Em outro terminal, encaminhe eventos da conta da plataforma para o webhook de
-   assinaturas:
-
-   ```powershell
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe-billing `
-     --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted"
-   ```
-
-6. Copie o segredo desse listener para `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`.
-7. Em produção, crie um endpoint Connect para
-   `https://seu-dominio/api/webhooks/stripe`, habilitado para eventos de contas
-   conectadas:
-   `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded`,
-   `checkout.session.async_payment_failed`,
-   `checkout.session.expired`,
-   `charge.refunded` e `refund.failed`.
-8. Crie outro endpoint, para eventos da conta da plataforma, em
-   `https://seu-dominio/api/webhooks/stripe-billing`, com:
+1. Configure `STRIPE_SECRET_KEY` e `APP_URL` no ambiente.
+2. Em produção, configure o webhook de assinaturas em
+   `https://seu-dominio/api/webhooks/stripe-billing` com os eventos:
    `checkout.session.completed`,
    `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed`,
@@ -162,10 +171,18 @@ em `src/lib/schemas`.
    `customer.subscription.created`,
    `customer.subscription.updated` e
    `customer.subscription.deleted`.
-9. Configure a chave e os dois segredos de webhook nos ambientes apropriados da
-   Vercel. Habilite/configure o Customer Portal da Stripe para permitir que os
-   responsáveis gerenciem cobrança. Cada empresa também conclui o onboarding
-   Stripe Connect antes de receber pagamentos de reservas.
+3. Configure `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` na Vercel.
+4. Mantenha `STRIPE_WEBHOOK_SECRET` e o endpoint Connect enquanto houver
+   pagamentos Stripe antigos que ainda precisem ser confirmados ou estornados.
+5. Habilite/configure o Customer Portal da Stripe para permitir que os
+   responsáveis gerenciem cobrança.
+
+Para encaminhar eventos de assinatura localmente, instale a Stripe CLI e use:
+
+   ```powershell
+   stripe listen --forward-to localhost:3000/api/webhooks/stripe-billing `
+     --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted"
+   ```
 
 ### Retenção de empresas
 
@@ -190,10 +207,9 @@ executa o cron definido em `vercel.json` na implantação Production (03:00 UTC)
 em Preview, a rota pode ser testada manualmente com o mesmo cabeçalho
 `Authorization: Bearer <CRON_SECRET>`. Nunca exponha esse segredo no front-end.
 
-O Checkout apresenta Pix e cartões quando habilitados e elegíveis para a conta
-conectada. A aprovação, liquidação e disponibilidade de métodos dependem da
-análise e configuração da Stripe. Em testes, use somente cartões e dados de teste
-fornecidos pela Stripe.
+Checkout Pro mostra os meios de pagamento elegíveis para a conta Mercado Pago
+conectada. A aprovação e disponibilidade dependem da análise e configuração da
+conta do vendedor.
 
 ## Qualidade e desempenho
 

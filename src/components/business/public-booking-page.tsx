@@ -14,7 +14,7 @@ import {
   getBookingAvailability,
   getPublicBookingPage,
 } from "@/services/appointment.service";
-import { getConnectedAccountReadiness } from "@/services/payment.service";
+import { isMercadoPagoConfigured } from "@/lib/mercado-pago/config";
 
 export type BookingPageProps = {
   params: Promise<{ slug: string }>;
@@ -62,11 +62,8 @@ async function PublicBookingContent({ params, searchParams }: BookingPageProps) 
     professionalId: professional?.id ?? "",
     date,
   });
-  let paymentsReady = false;
-  if (company.stripeAccountId && process.env.STRIPE_SECRET_KEY) {
-    const readiness = await getConnectedAccountReadiness(company.stripeAccountId);
-    paymentsReady = readiness.canAcceptPayments;
-  }
+  const paymentsReady =
+    Boolean(company.mercadoPagoUserId) && isMercadoPagoConfigured();
   const slots =
     paymentsReady && availabilityInput.success && service && professional
       ? ((await getBookingAvailability(availabilityInput.data)) ?? [])

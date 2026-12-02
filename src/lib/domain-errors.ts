@@ -19,6 +19,13 @@ export class PaymentAccountNotReadyError extends Error {
   }
 }
 
+export class MercadoPagoAccountConflictError extends Error {
+  constructor() {
+    super("A empresa já está vinculada a outra conta Mercado Pago.");
+    this.name = "MercadoPagoAccountConflictError";
+  }
+}
+
 export class BusinessSignupConflictError extends Error {
   constructor(
     readonly field: "email" | "slug",

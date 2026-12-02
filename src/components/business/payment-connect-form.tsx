@@ -1,51 +1,55 @@
-"use client";
-
-import { useActionState } from "react";
-import { connectPaymentsAction } from "@/app/dashboard/payment-actions";
-import type { SchedulingFormState } from "@/lib/schemas/scheduling";
-
-const initialState: SchedulingFormState = {};
+import Link from "next/link";
 
 type PaymentConnectFormProps = {
   connected: boolean;
+  message: string | null;
+  paymentsConfigured: boolean;
   ready: boolean;
 };
 
-export function PaymentConnectForm({ connected, ready }: PaymentConnectFormProps) {
-  const [state, formAction, isPending] = useActionState(
-    connectPaymentsAction,
-    initialState,
-  );
-
+export function PaymentConnectForm({
+  connected,
+  message,
+  paymentsConfigured,
+  ready,
+}: PaymentConnectFormProps) {
   return (
-    <form action={formAction} className="payment-connect-form">
+    <div className="payment-connect-form">
       <div>
         <strong>
           {ready
-            ? "Recebimentos ativos"
-            : connected
-              ? "Finalize a ativação dos recebimentos"
-              : "Conecte sua conta Stripe"}
+            ? "Conta Mercado Pago conectada"
+            : "Conecte a conta Mercado Pago da empresa"}
         </strong>
         <p>
-          Clientes poderão pagar por Pix ou cartão de crédito/débito. Os valores são
-          processados diretamente na conta conectada da sua empresa.
+          Os clientes poderão pagar por Pix e cartão. O Mercado Pago processa o
+          pagamento diretamente na conta autorizada pela empresa.
         </p>
       </div>
-      {!ready && (
-        <button className="button button-primary" disabled={isPending} type="submit">
-          {isPending
-            ? "Abrindo configuração..."
-            : connected
-              ? "Continuar configuração"
-              : "Configurar pagamentos"}
-        </button>
-      )}
-      {state.message && (
-        <p aria-live="polite" className="workspace-message" role="alert">
-          {state.message}
+      {message && (
+        <p aria-live="polite" className="workspace-message" role="status">
+          {message}
         </p>
       )}
-    </form>
+      {!paymentsConfigured ? (
+        <p aria-live="polite" className="workspace-muted" role="status">
+          O recebimento ainda não está configurado pelo Agendly.
+        </p>
+      ) : !connected ? (
+        <Link className="button button-primary" href="/api/mercado-pago/connect">
+          Conectar Mercado Pago
+        </Link>
+      ) : (
+        <div>
+          <p className="workspace-muted">
+            Reautorize a mesma conta se o acesso for revogado. A empresa não pode
+            trocar de conta enquanto houver pagamentos vinculados.
+          </p>
+          <Link className="button button-outline" href="/api/mercado-pago/connect">
+            Reconectar Mercado Pago
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
