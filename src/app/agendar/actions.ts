@@ -6,6 +6,7 @@ import {
   PaymentAccountNotReadyError,
   PaymentConfigurationError,
 } from "@/lib/domain-errors";
+import { MercadoPagoApiError } from "@/lib/mercado-pago/api";
 import { createAppointmentSchema } from "@/lib/schemas/scheduling";
 import type { SchedulingFormState } from "@/lib/schemas/scheduling";
 import { requireCustomerAccount } from "@/services/admin-auth.service";
@@ -35,6 +36,12 @@ export async function createAppointmentAction(
     }
     if (error instanceof PaymentAccountNotReadyError) {
       return { message: error.message };
+    }
+    if (error instanceof MercadoPagoApiError) {
+      return {
+        message:
+          "O Mercado Pago não conseguiu iniciar o pagamento. Verifique a conta conectada e tente novamente.",
+      };
     }
     throw error;
   }

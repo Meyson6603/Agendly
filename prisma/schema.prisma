@@ -64,30 +64,39 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum PaymentProvider {
+  STRIPE
+  MERCADO_PAGO
+}
+
 model Company {
-  id                   String             @id @default(cuid())
-  slug                 String             @unique @db.VarChar(160)
-  name                 String             @db.VarChar(120)
-  category             CompanyCategory
-  contactEmail         String             @db.VarChar(254)
-  phone                String?            @db.VarChar(30)
-  timeZone             String             @default("America/Sao_Paulo") @db.VarChar(64)
-  stripeAccountId      String?            @unique @db.VarChar(255)
-  stripeCustomerId     String?            @unique @db.VarChar(255)
-  stripeSubscriptionId String?            @unique @db.VarChar(255)
-  businessPlan         BusinessPlan       @default(SOLO)
-  subscriptionStatus   SubscriptionStatus @default(ACTIVE)
-  status               CompanyStatus      @default(ACTIVE)
-  deactivatedAt        DateTime?
-  anonymizedAt         DateTime?
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
-  users                User[]
-  services             Service[]
-  professionals        Professional[]
-  workingHours         WorkingHours[]
-  appointments         Appointment[]
-  businessSignup       BusinessSignup?
+  id                               String             @id @default(cuid())
+  slug                             String             @unique @db.VarChar(160)
+  name                             String             @db.VarChar(120)
+  category                         CompanyCategory
+  contactEmail                     String             @db.VarChar(254)
+  phone                            String?            @db.VarChar(30)
+  timeZone                         String             @default("America/Sao_Paulo") @db.VarChar(64)
+  stripeAccountId                  String?            @unique @db.VarChar(255)
+  mercadoPagoUserId                String?            @unique @db.VarChar(32)
+  mercadoPagoAccessTokenEncrypted  String?            @db.Text
+  mercadoPagoRefreshTokenEncrypted String?            @db.Text
+  mercadoPagoTokenExpiresAt        DateTime?
+  stripeCustomerId                 String?            @unique @db.VarChar(255)
+  stripeSubscriptionId             String?            @unique @db.VarChar(255)
+  businessPlan                     BusinessPlan       @default(SOLO)
+  subscriptionStatus               SubscriptionStatus @default(ACTIVE)
+  status                           CompanyStatus      @default(ACTIVE)
+  deactivatedAt                    DateTime?
+  anonymizedAt                     DateTime?
+  createdAt                        DateTime           @default(now())
+  updatedAt                        DateTime           @updatedAt
+  users                            User[]
+  services                         Service[]
+  professionals                    Professional[]
+  workingHours                     WorkingHours[]
+  appointments                     Appointment[]
+  businessSignup                   BusinessSignup?
 
   @@index([status, createdAt])
   @@index([status, deactivatedAt])
@@ -192,8 +201,12 @@ model Appointment {
   priceCents              Int
   status                  AppointmentStatus @default(PENDING_PAYMENT)
   paymentStatus           PaymentStatus     @default(PENDING)
+  paymentProvider         PaymentProvider   @default(STRIPE)
   stripeCheckoutSessionId String?           @unique @db.VarChar(255)
   stripePaymentIntentId   String?           @unique @db.VarChar(255)
+  mercadoPagoPreferenceId String?           @unique @db.VarChar(255)
+  mercadoPagoCheckoutUrl  String?           @db.Text
+  mercadoPagoPaymentId    String?           @unique @db.VarChar(64)
   createdAt               DateTime          @default(now())
   updatedAt               DateTime          @updatedAt
 

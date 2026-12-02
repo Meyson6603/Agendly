@@ -16,7 +16,9 @@ import type { BusinessWorkspace } from "@/services/business.service";
 type BusinessDashboardProps = {
   company: BusinessWorkspace;
   ownerName: string | null;
+  paymentsConfigured: boolean;
   paymentsReady: boolean;
+  paymentConnectionMessage: string | null;
 };
 
 const money = new Intl.NumberFormat("pt-BR", {
@@ -31,7 +33,9 @@ const planPrice = new Intl.NumberFormat("pt-BR", {
 export function BusinessDashboard({
   company,
   ownerName,
+  paymentsConfigured,
   paymentsReady,
+  paymentConnectionMessage,
 }: BusinessDashboardProps) {
   return (
     <main className="admin-page">
@@ -110,11 +114,13 @@ export function BusinessDashboard({
               <h2>
                 <CreditCard aria-hidden="true" size={18} /> Recebimentos
               </h2>
-              <p>Ative Pix e cartões para confirmar horários pagos.</p>
+              <p>Conecte a conta Mercado Pago da empresa para receber os pagamentos.</p>
             </div>
           </div>
           <PaymentConnectForm
-            connected={Boolean(company.stripeAccountId)}
+            connected={Boolean(company.mercadoPagoUserId)}
+            message={paymentConnectionMessage}
+            paymentsConfigured={paymentsConfigured}
             ready={paymentsReady}
           />
         </section>

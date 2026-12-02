@@ -19,6 +19,10 @@ import {
   BusinessSubscriptionInactiveError,
 } from "@/lib/domain-errors";
 import { businessPlans } from "@/lib/business-plans";
+import type {
+  AppointmentRefundCommand,
+  RefundRequestStatus,
+} from "@/lib/payment-types";
 import { findCompanySubscription } from "@/repositories/business-subscription.repository";
 import type {
   professionalSchema,
@@ -38,6 +42,42 @@ export function getBusinessWorkspace(companyId: string) {
 export type BusinessWorkspace = NonNullable<
   Awaited<ReturnType<typeof findBusinessWorkspace>>
 >;
+
+function getRefundCommand(
+  appointment: Awaited<ReturnType<typeof findBusinessAppointment>> | Awaited<
+    ReturnType<typeof findBusinessRefund>
+  >,
+  companyId: string,
+  appointmentId: string,
+): AppointmentRefundCommand | null {
+  if (!appointment) {
+    return null;
+  }
+  if (
+    appointment.paymentProvider === "MERCADO_PAGO" &&
+    appointment.mercadoPagoPaymentId
+  ) {
+    return {
+      provider: "MERCADO_PAGO",
+      appointmentId,
+      companyId,
+      paymentId: appointment.mercadoPagoPaymentId,
+    };
+  }
+  if (
+    appointment.paymentProvider === "STRIPE" &&
+    appointment.stripePaymentIntentId &&
+    appointment.company.stripeAccountId
+  ) {
+    return {
+      provider: "STRIPE",
+      appointmentId,
+      paymentIntentId: appointment.stripePaymentIntentId,
+      stripeAccountId: appointment.company.stripeAccountId,
+    };
+  }
+  return null;
+}
 
 export function addBusinessService(companyId: string, input: ServiceInput) {
   return createBusinessService({
@@ -122,9 +162,8 @@ export async function cancelBusinessAppointment(
   companyId: string,
   appointmentId: string,
   requestRefund: (
-    paymentIntentId: string,
-    stripeAccountId: string,
-  ) => Promise<"pending" | "succeeded">,
+    command: AppointmentRefundCommand,
+  ) => Promise<RefundRequestStatus>,
 ) {
   const appointment = await findBusinessAppointment(companyId, appointmentId);
   if (!appointment || appointment.status !== "CONFIRMED") {
@@ -132,7 +171,8 @@ export async function cancelBusinessAppointment(
   }
 
   if (appointment.paymentStatus === "PAID") {
-    if (!appointment.stripePaymentIntentId || !appointment.company.stripeAccountId) {
+    const command = getRefundCommand(appointment, companyId, appointmentId);
+    if (!command) {
       throw new Error("O pagamento não possui dados suficientes para estorno.");
     }
     const claimed = await claimAppointmentRefund(companyId, appointmentId);
@@ -142,10 +182,7 @@ export async function cancelBusinessAppointment(
 
     let refundStatus: "pending" | "succeeded";
     try {
-      refundStatus = await requestRefund(
-        appointment.stripePaymentIntentId,
-        appointment.company.stripeAccountId,
-      );
+      refundStatus = await requestRefund(command);
     } catch (error) {
       await markAppointmentRefundFailed(companyId, appointmentId);
       throw error;
@@ -163,12 +200,15 @@ export async function retryBusinessRefund(
   companyId: string,
   appointmentId: string,
   requestRefund: (
-    paymentIntentId: string,
-    stripeAccountId: string,
-  ) => Promise<"pending" | "succeeded">,
+    command: AppointmentRefundCommand,
+  ) => Promise<RefundRequestStatus>,
 ) {
   const appointment = await findBusinessRefund(companyId, appointmentId);
-  if (!appointment?.stripePaymentIntentId || !appointment.company.stripeAccountId) {
+  if (!appointment) {
+    return false;
+  }
+  const command = getRefundCommand(appointment, companyId, appointmentId);
+  if (!command) {
     return false;
   }
 
@@ -179,10 +219,7 @@ export async function retryBusinessRefund(
 
   let refundStatus: "pending" | "succeeded";
   try {
-    refundStatus = await requestRefund(
-      appointment.stripePaymentIntentId,
-      appointment.company.stripeAccountId,
-    );
+    refundStatus = await requestRefund(command);
   } catch (error) {
     await markAppointmentRefundFailed(companyId, appointmentId);
     throw error;

@@ -1,19 +1,23 @@
 import { Prisma } from "@/generated/prisma/client";
 import {
   createAppointmentHold,
-  failAppointmentPayment,
   findAvailableSlots,
   findPublicBookingPage,
   findSlotsInTransaction,
 } from "@/repositories/appointment.repository";
+import { failMercadoPagoAppointmentPayment } from "@/repositories/mercado-pago-appointment.repository";
 import { getPrismaClient } from "@/lib/prisma";
-import { BookingUnavailableError } from "@/lib/domain-errors";
+import {
+  BookingUnavailableError,
+  PaymentConfigurationError,
+} from "@/lib/domain-errors";
 import type {
   bookingAvailabilitySchema,
   createAppointmentSchema,
 } from "@/lib/schemas/scheduling";
 import type { z } from "zod";
-import { createAppointmentCheckoutSession } from "@/services/payment.service";
+import { createMercadoPagoAppointmentCheckout } from "@/services/mercado-pago-payment.service";
+import { isMercadoPagoConfigured } from "@/lib/mercado-pago/config";
 
 type AvailabilityInput = z.infer<typeof bookingAvailabilitySchema>;
 type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
@@ -41,8 +45,11 @@ export async function createAppointmentCheckout(
   customerId: string,
 ) {
   const company = await findPublicBookingPage(input.slug);
-  if (!company || !company.stripeAccountId) {
+  if (!company || !company.mercadoPagoUserId) {
     throw new BookingUnavailableError();
+  }
+  if (!isMercadoPagoConfigured()) {
+    throw new PaymentConfigurationError();
   }
 
   const startsAt = new Date(input.startsAt);
@@ -85,6 +92,7 @@ export async function createAppointmentCheckout(
           startsAt,
           endsAt: new Date(startsAt.getTime() + service.durationMinutes * 60_000),
           priceCents: service.priceCents,
+          paymentProvider: "MERCADO_PAGO",
         });
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -97,9 +105,9 @@ export async function createAppointmentCheckout(
   }
 
   try {
-    return await createAppointmentCheckoutSession(appointment.id);
+    return await createMercadoPagoAppointmentCheckout(appointment.id);
   } catch (error) {
-    await failAppointmentPayment(appointment.id, appointment.companyId);
+    await failMercadoPagoAppointmentPayment(appointment.id, appointment.companyId);
     throw error;
   }
 }
