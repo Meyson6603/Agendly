@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AuthLoading } from "@/components/auth-loading";
 import { AuthPanel } from "@/components/auth-panel";
 import { getSafeReturnTo } from "@/lib/auth/return-to";
 
@@ -25,7 +26,7 @@ export default function LoginPage({
   searchParams: Promise<{ returnTo?: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="auth-page">Carregando acesso...</main>}>
+    <Suspense fallback={<AuthLoading label="Preparando seu acesso..." />}>
       <LoginContent searchParams={searchParams} />
     </Suspense>
   );
